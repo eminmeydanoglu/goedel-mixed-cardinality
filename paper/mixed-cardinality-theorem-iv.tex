@@ -1,0 +1,588 @@
+\pdfoutput=1
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Manuscript for Logica Universalis (Birkhaeuser, birkjour.cls)
+%%
+%% Compile:
+%%   pdflatex mixed-cardinality-theorem-iv
+%%   bibtex   mixed-cardinality-theorem-iv
+%%   pdflatex mixed-cardinality-theorem-iv
+%%   pdflatex mixed-cardinality-theorem-iv
+%%
+%% Companion formalisation: Isabelle/HOL session GoedelMixedCardinality
+%% (Isabelle2025-2) in ../ROOT and ../theories/.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass{birkjour}
+
+\setlength{\emergencystretch}{1.8em}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amssymb}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{url}
+\usepackage{csquotes}
+
+%% Suppress harmless lmodern bold-sans substitution warning under birkjour's
+%% \bfdefault=b setting.
+\makeatletter
+\input{t1lmss.fd}
+\DeclareFontShape{T1}{lmss}{b}{n}{<->ssub*lmss/bx/n}{}
+\makeatother
+
+%% ---- birkjour / modern-LaTeX \ref compatibility -------------------
+%% birkjour.cls (~line 792) defines \@newref/\@newpageref via \@firstoftwo /
+%% \@secondoftwo, assuming the legacy 2-field \newlabel. Modern LaTeX kernels
+%% write a 5-field \newlabel even without hyperref; extract fields 1 and 2.
+\makeatletter
+\long\def\@firstoffive#1#2#3#4#5{#1}
+\long\def\@secondoffive#1#2#3#4#5{#2}
+\def\@newref#1{\expandafter\@setref\csname r@#1\endcsname\@firstoffive{#1}}
+\def\@newpageref#1{\expandafter\@setref\csname r@#1\endcsname\@secondoffive{#1}}
+\makeatother
+
+%% Relabel MSC header for 2020 codes (birkjour hard-codes 2010).
+\renewcommand{\subjclassname}{Mathematics Subject Classification (2020)}
+
+%% Give run-in \paragraph headings a compact vertical separation.
+\makeatletter
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}%
+  {-0.6ex \@plus -.2ex \@minus -.1ex}{-.5em}{\normalfont\bfseries}}
+\makeatother
+
+%% Breakable DOI command using the url package.
+\DeclareUrlCommand\doi{\urlstyle{tt}\def\UrlLeft{doi:}}
+
+%% ---- theorem environments -----------------------------------------
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+%% ---- mathematical notation ----------------------------------------
+\newcommand{\Pos}{\mathsf{P}}
+\newcommand{\God}{\mathsf{G}}
+\newcommand{\NE}{\mathsf{NE}}
+\newcommand{\Ess}{\mathsf{Ess}}
+\newcommand{\IV}{\mathrm{IV}}
+\newcommand{\ax}[1]{\textup{\textsf{Ax#1}}}
+\newcommand{\symB}{\textup{\textsf{B}}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\pow}{\mathcal{P}}
+\newcommand{\ent}{\Rightarrow_{\!N}}
+\newcommand{\id}{\mathrm{Id}}
+\newcommand{\ZF}{\mathrm{ZF}}
+
+%% ---- breakable upright pointers into Isabelle/HOL theories --------
+\newcommand{\isabreakok}{\renewcommand{\_}{\textunderscore\allowbreak}}
+\DeclareRobustCommand{\thy}[1]{{\isabreakok\textup{\textsf{#1}}}}
+\DeclareRobustCommand{\isaname}[1]{{\isabreakok\textup{\textsf{#1}}}}
+\DeclareRobustCommand{\isaref}[2]{{\isabreakok\textup{\textsf{#1}.\allowbreak\textsf{#2}}}}
+
+\begin{document}
+\raggedbottom
+
+\title[Mixed Cardinalities in G\"odel's Theorem IV]%
+      {Mixed Cardinalities in G\"odel's Theorem IV}
+
+\author[M.\,E. Meydano\u{g}lu]{Mehmet Emin Meydano\u{g}lu}
+
+\address{Department of Mathematical Engineering,\\
+         Istanbul Technical University, Istanbul, Turkey}
+
+%% ---- Author metadata to complete before journal submission --------
+%% \email{<verified-institutional-email>}
+%% ORCID: <verified-ORCID>
+%% \thanks{<optional acknowledgments or grant notice>}
+
+\subjclass{Primary 03B45, 03E25; Secondary 03B15, 03A05}
+
+\keywords{Higher-order modal logic, ultrafilters, necessary existence}
+
+\begin{abstract}
+Benzm\"uller asks whether G\"odel's Theorem~IV ($\Diamond\exists^{E} x\,\God x$)
+follows from the binary axioms over finitely many individuals and infinitely
+many worlds. For the five premises of \isaref{GoedelAx1Gen}{Th4\_finite}
+(\ax{1}, \ax{2a}, \ax{2b}, \ax{4}, \symB), a full-intension countermodel on
+prescribed nonempty $W$ and finite nonempty $D$ exists in $\ZF$ iff $W$ carries
+a free ultrafilter; proving that such an ultrafilter is required uses only
+finite actual domains at successors of one failure world, without \symB.
+Restoring \ax{3} ($\Pos(\NE)$) reverses the answer for finite $D$ regardless of
+$|W|$: \ax{2a}, \ax{3}, \ax{4}, and \symB{} force identity accessibility and
+nonempty actual domains before any Godlike bearer appears, classifying models
+by local ultrafilter families on the actual domains and giving each finite one
+a unique Godlike individual. The HOL results are verified in Isabelle/HOL.
+\end{abstract}
+
+\maketitle
+
+%%===================================================================
+\section{Introduction and Main Result}
+\label{sec:intro}
+
+In G\"odel's modal ontological argument, finitely many individuals do not make
+the property algebra finite: over infinitely many worlds, even one individual
+supports infinitely many intensions. Finite-set ultrafilter principality
+therefore does not immediately yield Theorem~IV ($\Diamond\exists^{E} x\,\God x$)
+under binary conjunction. Benzm\"uller \cite[\S4.1 and fn.~25]{Benzmueller2026LU}
+notes that \isaref{GoedelAx1Gen}{Th4\_finite} assumes \emph{both} sorts finite
+and leaves open \enquote{whether Theorem~IV already follows from the binary
+axioms over finitely many individuals but infinitely many worlds.}
+
+A decisive split sits in \thy{GoedelAx1Gen} (\texttt{arXiv:2608.07578v4}):
+its binary theory has six axioms (Table~\ref{tab:axioms}), yet
+\isaname{Th4\_finite} omits \ax{3} ($\Pos(\NE)$), giving opposite answers.
+
+\begin{theorem}[Mixed cardinalities]\label{thm:main}
+Fix nonempty sets $W$ \textup{(}worlds\textup{)} and $D$
+\textup{(}individuals\textup{)}, with $D$ finite, interpreting properties as
+all subsets of $D\times W$.
+\begin{enumerate}
+\item In $\ZF$, a countermodel to Theorem~$\IV$ on $(D,W)$ satisfying the five
+      premises of \isaref{GoedelAx1Gen}{Th4\_finite} \textup{(}\ax{1},
+      \ax{2a}, \ax{2b}, \ax{4}, \symB\textup{)} exists if and only if $W$
+      carries a free ultrafilter.
+\item With \ax{3} \textup{(}$\Pos(\NE)$\textup{)} added, Theorem~$\IV$ holds in
+      every such model. For arbitrary nonempty $D$, the six axioms force
+      identity accessibility \textup{(}$R=\id_W$\textup{)} and nonempty actual
+      domains $A(w)$ everywhere, and each finite $A(w)$ has a unique actual
+      Godlike bearer.
+\end{enumerate}
+\end{theorem}
+
+On the five-premise side, Szatkowski \cite[pp.~318--319]{Szatkowski2005} builds
+a nonprincipal ultrafilter obstruction on $\omega$ individuals; Galvan
+\cite[pp.~159--164]{Galvan2012} credits Szatkowski for the co-singleton
+obstruction and states the finite-positive-member principality criterion;
+Odifreddi \cite[Theorems~1.1, 3.1]{Odifreddi2000} and Odifreddi and Gomes
+\cite[Theorem~3.2]{OdifreddiGomes2026} apply finite-base principality over
+individuals. Benzm\"uller's \thy{Th4Underivability}
+\cite[\S4.1]{Benzmueller2026LU} places a free ultrafilter on $\mathbb{N}$
+individuals at one reflexive world, satisfying \ax{3}. Closer to world-based
+models, Lindheim \cite[Claim~K2]{Lindheim2026} evaluates one individual's
+properties by three-world majority traces, losing binary \ax{1} when two
+majorities meet in a singleton; Schwarz \cite{Schwarz2012} uses world
+co-singletons to exclude every world; and Benzm\"uller and Fuenmayor
+\cite[\S2.6]{BenzmuellerFuenmayor2018} discuss ultrafilters on individual--world
+pairs. Section~\ref{sec:five} proves the choice-free $\ZF$ equivalence on
+prescribed $W$: any failure with finite accessible actual domains projects to a
+free ultrafilter on $W$ without \symB.
+
+On the \ax{3} side, Wernhard \cite[Macros~23--24]{Wernhard2021} eliminated
+second-order quantifiers in Scott's $\NE$ definiens (Macro~24 also guarding the
+named predicate by actuality), and in \cite[App.~A.2]{Wernhard2021} derived
+$Rxy\to x=y$ from reflexivity, Godlike-essence, and necessary Godlike
+existence. Benzm\"uller \cite{Benzmueller2026Nominals} derives identity-only
+edges in Theorem~6(c) (variant~2) from \isaname{Ax1Gen} and uses the point
+intension $\lambda y\,u.\,y=a\land u=v$ in Theorem~7 (variant~3); Arrowood's
+\isaname{R\_is\_identity} \cite{Arrowood} likewise assumes \isaname{Ax1Gen}.
+Koons \cite[\S1, \S4]{Koons2006} gives the equality--complement uniqueness
+proof and stresses the modal commitment of positive contingency-free existence.
+Section~\ref{sec:ax3} applies the point intension directly to \ax{3},
+collapsing $R$ \emph{before} \ax{1}, \ax{2b}, finiteness, or any Godlike bearer
+enters, classifying all full-intension models, and separating base~$K$ from
+$KB$; Section~\ref{sec:scope} records the Isabelle/HOL verification and
+foundational boundaries.
+
+%%===================================================================
+\section{Formal Setting and Base-$K$ Preliminaries}
+\label{sec:setting}
+
+Following \thy{HOML} and \thy{BaseDefs} \cite{Benzmueller2026LU}, a frame has
+nonempty $W$ (worlds) and $D$ (possible individuals), accessibility
+$R\subseteq W\times W$ ($wRv$, $R(w)=\{v:wRv\}$), and actual domains
+$A(w)\subseteq D$ ($a@w$), none assumed nonempty, constant, or monotone.
+Intensions $X\subseteq D\times W$ ($X(a,w)$ or $(a,w)\in X$) carry pointwise
+Boolean operations; $\Box,\Diamond$ quantify over $R(w)$,
+$\forall^{E},\exists^{E}$ over $A(w)$, and unmarked quantifiers over $D$ or
+admitted intensions ($\pow(D\times W)$ in
+Sections~\ref{sec:five}--\ref{sec:ax3}). With primitive $\Pos_w X$,
+\thy{BaseDefs} defines
+\begin{align*}
+ (X\ent Y)_w &\iff
+   \forall v\in R(w)\;\forall b\in A(v)\,\bigl[X(b,v)\to Y(b,v)\bigr],\\
+ \God(a,w) &\iff \forall X\,\bigl[\Pos_w X \to X(a,w)\bigr],\\
+ \Ess(X,a,w) &\iff X(a,w) \land
+   \forall Y\,\bigl[Y(a,w) \to (X\ent Y)_w\bigr],\\
+ \NE(a,w) &\iff \forall X\,\bigl[\Ess(X,a,w) \to
+   \forall v\in R(w)\;\exists b\in A(v)\,X(b,v)\bigr].
+\end{align*}
+Scott's first conjunct $X(a,w)$ requires exemplification at $(a,w)$ even when
+$a\notin A(w)$. Theorem~IV is $\lfloor\Diamond\exists^{E} x\,\God x\rfloor$.
+Table~\ref{tab:axioms} lists the six axioms of \thy{GoedelAx1Gen} (ll.~19--26);
+\isaname{Ax1Gen} (l.~121) is never assumed.
+
+\begin{table}[tbp]
+\caption{Binary axioms in \thy{GoedelAx1Gen} (ll.~19--26).}
+\label{tab:axioms}
+\small
+\renewcommand{\arraystretch}{0.88}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xc@{}}
+\toprule
+Name & Universally closed clause & Used in \isaname{Th4\_finite} \\
+\midrule
+\ax{1}  & $\Pos_w X \land \Pos_w Y \to \Pos_w(X\cap Y)$ & yes \\
+\ax{2a} & $\neg\Pos_w X \leftrightarrow \Pos_w(\neg X)$ & yes \\
+\ax{2b} & $\Pos_w X \land wRv \to \Pos_v X$ & yes \\
+\ax{3}  & $\Pos_w \NE$ & no \\
+\ax{4}  & $\Pos_w X \land (X\ent Y)_w \to \Pos_w Y$ & yes \\
+\symB   & $wRv \to vRw$ & yes \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+In base~$K$, \ax{2a} and \ax{4} alone ensure every positive property has an
+accessible actual instance (\isaref{MixedCard\_Ax3Collapse}{T1gen},
+\isaname{P\_universal}), since an unexemplified one would vacuously entail its
+negation.
+
+\begin{lemma}[Base-$K$ preliminaries]\label{lem:prelim}
+Under \ax{2a} and \ax{4}, for every $w\in W$:
+\textup{(1)}~$\Pos_w X$ gives $X(a,v)$ for some $v\in R(w)$, $a\in A(v)$;
+\textup{(2)}~$\neg\Pos_w\varnothing$ and $\Pos_w(D\times W)$.
+\end{lemma}
+
+\begin{proof}
+If $\Pos_w X$ had no accessible actual instance from $w$, then
+$(X\ent\neg X)_w$ holds vacuously, giving $\Pos_w(\neg X)$ by \ax{4} and
+contradicting \ax{2a}. Applying~(1) to $\varnothing$ excludes it, and \ax{2a}
+makes $D\times W$ positive.
+\end{proof}
+
+%%===================================================================
+\section{Five Premises and the Prescribed Set of Worlds}
+\label{sec:five}
+
+Without \ax{3}, worlds need not be isolated, so properties of one individual
+vary freely across infinitely many worlds. Placing a free ultrafilter on the
+worlds refutes Theorem~IV in $S5$; conversely, inverse-image projection
+extracts a free ultrafilter on $W$ from any countermodel with finite accessible
+actual domains.
+
+Ultrafilters are proper throughout; on a powerset, \emph{free} means
+nonprincipal (no singleton). For \thy{MixedCard\_Countermodel}, put $D=\{a\}$,
+$W=\mathbb{N}$, $R=W^2$ ($S5$), $A(n)=\{a\}$, and for a free ultrafilter $\V$
+on $\mathbb{N}$ set
+\[
+ \tau(X)=\{m\in\mathbb{N}:X(a,m)\}, \qquad \Pos_n X \iff \tau(X)\in\V.
+\]
+Since $\tau\colon\pow(D\times W)\to\pow(\mathbb{N})$ is a Boolean isomorphism,
+$\V$ gives \ax{1} and \ax{2a}; world-independence gives \ax{2b}; under $R=W^2$
+and $A(m)=\{a\}$, $(X\ent Y)_n$ is $\tau(X)\subseteq\tau(Y)$, giving \ax{4};
+and $R=W^2$ gives \symB. Each co-singleton $\mathbb{N}\setminus\{n\}\in\V$
+yields a positive property missed by $a$ at $n$, so $\God$ is empty and IV
+fails everywhere (\isaname{noG}, \isaname{Th4\_fails}). The point intension
+$H_{a,n}(b,u)\iff (b=a\land u=n)$ is a Scott essence of $a$ at $n$
+(\isaname{point\_ess}) unexemplified at $n+1$, so $\NE$ is empty and \ax{3}
+fails everywhere (\isaname{NE\_empty}, \isaname{Ax3\_fails}). The cofinite
+filter alone fails \ax{2a} on the even--odd partition of $\mathbb{N}$.
+
+To see that a free ultrafilter on $W$ is required, note that \ax{2b} plus
+ultrafilter maximality keeps positivity invariant along edges $wRv$ without
+\symB.
+
+\begin{lemma}[Principality at a world, without \symB]\label{lem:principal}
+Assume \ax{1}, \ax{2a}, \ax{2b}, \ax{4} under full intensions. For $w\in W$,
+set $\U_w=\{X\subseteq D\times W:\Pos_w X\}$ and
+$C_w=\{(a,v)\in D\times W : v\in R(w),\, a\in A(v)\}$. Then
+\textup{(1)}~$\U_w$ is a proper ultrafilter on $D\times W$ with $C_w\in\U_w$;
+\textup{(2)}~$\U_w=\U_v$ whenever $wRv$; and \textup{(3)}~$\IV$ holds at $w$
+iff $\U_w$ is principal.
+\end{lemma}
+
+\begin{proof}
+(1) Lemma~\ref{lem:prelim} puts $D\times W\in\U_w$ and $\varnothing\notin\U_w$;
+\ax{1}, \ax{2a} give meets and complements; global inclusion implies necessary
+entailment, so \ax{4} gives upward closure and $C_w\in\U_w$ since
+$(D\times W\ent C_w)_w$.
+(2) Along $wRv$, \ax{2b} gives $\U_w\subseteq\U_v$; any
+$X\in\U_v\setminus\U_w$ puts $\neg X\in\U_w\subseteq\U_v$ by \ax{2a},
+contradicting \ax{2a} at $v$.
+(3) If $\{(a,v)\}\in\U_w$, then $\{(a,v)\}\cap C_w\in\U_w$ is nonempty, so
+$wRv$ and $a\in A(v)$; by~(2), every $X\in\U_v=\U_w$ meets $\{(a,v)\}$, giving
+$\God(a,v)$. Conversely, if $wRv$, $a\in A(v)$, and $\God(a,v)$, every
+$X\in\U_w\subseteq\U_v$ contains $(a,v)$, so
+$(D\times W)\setminus\{(a,v)\}\notin\U_w$ and $\{(a,v)\}\in\U_w$ by \ax{2a}.
+\end{proof}
+
+Even Benzm\"uller's \isaref{GoedelAx1Gen}{Th4\_finite} thus needs no \symB:
+symmetry pulled positivity back from $v$ to $w$, which
+Lemma~\ref{lem:principal}(2) already yields in~$K$.
+
+\begin{theorem}[Prescribed-$W$ characterization in $\ZF$]\label{thm:proj}
+Work in $\ZF$ under full-intension semantics for the modal signature.
+\begin{enumerate}
+\item Under \ax{1}, \ax{2a}, \ax{2b}, \ax{4}, if $\IV$ fails at $w\in W$ and
+      each $A(v)$ \textup{(}$v\in R(w)$\textup{)} is finite, then
+      $\V=\{T\subseteq W : D\times T\in\U_w\}$ is a free ultrafilter on $W$.
+\item Conversely, if nonempty $W$ carries a free ultrafilter $\V$, then for any
+      nonempty $D$ \textup{(}finite or infinite\textup{)} there is an $S5$
+      countermodel to $\IV$ on $(D,W)$ satisfying \ax{1}, \ax{2a}, \ax{2b},
+      \ax{4}, \symB{} \textup{(}refuting \ax{3}\textup{)}, with either
+      $A(v)=\{a\}$ or $A(v)=D$ for all $v\in W$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Since $T\mapsto D\times T$ is a Boolean homomorphism preserving top and
+bottom, $\V$ is a proper ultrafilter on $W$ defined by Separation alone. If
+$\{v\}\in\V$, then $(D\times\{v\})\cap C_w\in\U_w$. This intersection is
+$\varnothing$ if $v\notin R(w)$ (contradicting properness) and the finite set
+$A(v)\times\{v\}$ if $v\in R(w)$. Any proper ultrafilter containing a finite
+set $S$ contains a singleton, else intersecting $S$ with
+$(D\times W)\setminus\{s\}\in\U_w$ ($s\in S$) puts $\varnothing\in\U_w$
+(\isaref{MixedCard\_Ax3Collapse}{finite\_member\_singleton}). Thus some
+$\{(a,v)\}\in\U_w$, contradicting Lemma~\ref{lem:principal}(3). Note that $D$
+may be infinite and $|A(v)|$ unbounded, with no choice from fibres.
+
+(2) Instantiate one $a\in D$ (no Axiom of Choice), set $R=W^2$, and put
+$\Pos_w X\iff \{u\in W:X(a,u)\}\in\V$. Taking $A(v)=\{a\}$ repeats the
+$\mathbb{N}$ check on $W$. Taking $A(v)=D$ (for any nonempty $D$) preserves
+\ax{1}, \ax{2a}, \ax{2b}, \symB; \ax{4} holds since $(X\ent Y)_w$ implies
+$\{u:X(a,u)\}\subseteq\{u:Y(a,u)\}$; and each co-singleton
+$X_w(b,u)\iff u\neq w$ has trace $W\setminus\{w\}\in\V$ (positive at $w$) yet
+fails of all $b\in D$ at $w$, refuting IV everywhere. Since $|W|\ge 2$, $\NE$
+is empty and \ax{3} fails. Finite $D$ yields Theorem~\ref{thm:main}(1).
+\end{proof}
+
+\begin{remark}[Unrestricted domains and $\ZF$ independence]\label{rem:zf}
+For arbitrary nonempty $D,W$ with unrestricted $A(w)$, a full-intension
+countermodel under the five premises exists in $\ZF$ iff $W$ \emph{or} $D$
+carries a free ultrafilter: singletons $\{v\}$ and $\{a\}$ in the projections
+of $\U_w$ to $W$ and $D$ meet in $(D\times\{v\})\cap(\{a\}\times W)=\{(a,v)\}\in\U_w$,
+contradicting Lemma~\ref{lem:principal}(3); conversely, a free ultrafilter on
+$D$ works on $R=\id_W$ with $A(w)=D$ via local extensions $\{x\in D:X(x,w)\}$.
+Finite $D$ carries no free ultrafilter, reducing the condition to $W$ (and
+giving IV without \symB{} when both sorts are finite). Although
+Theorem~\ref{thm:proj} holds in $\ZF$ for the modal signature, existence of a
+free ultrafilter on $\mathbb{N}$ is independent of $\ZF$ if $\ZF$ is
+consistent: the Boolean Prime Ideal Theorem extends the cofinite filter on
+$\mathbb{N}$, while Blass's model has only principal ultrafilters
+\cite[\S1]{Usuba2024}.
+\end{remark}
+
+%%===================================================================
+\section{Restoring \ax{3}: Frame Collapse, Classification, and Base~$K$}
+\label{sec:ax3}
+
+Why does restoring \ax{3} ($\Pos(\NE)$) reverse the verdict? Under higher-order
+semantics, the \emph{point intension} true solely of $a$ at $v$ is always a
+Scott essence of $a$ at $v$. Requiring via $\NE(a,v)$ that it be exemplified at
+every $u\in R(v)$ pins every successor to $v$ and forces $a\in A(v)$. Once
+\ax{3} rules out dead ends, $R$ collapses before \ax{1}, \ax{2b}, finiteness,
+or any Godlike bearer enters.
+
+\begin{lemma}[Exact elimination of $\NE$; \isaref{MixedCard\_Ax3Collapse}{NE\_char}]\label{lem:ne}
+For every $a\in D$ \textup{(}actual or nonactual\textup{)} and every $v\in W$,
+\[
+ \NE(a,v) \iff R(v)=\varnothing \quad\text{or}\quad
+ \bigl(R(v)=\{v\}\text{ and } a\in A(v)\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+Put $H_{a,v}(b,u)\iff (b=a\land u=v)$. Then $H_{a,v}(a,v)$, and whenever
+$Y(a,v)$, every accessible actual instance of $H_{a,v}$ is $(a,v)$ itself and
+satisfies $Y$; thus $\Ess(H_{a,v},a,v)$ even if $a\notin A(v)$
+(\isaname{point\_ess}; cf.\ \cite[Theorem~7]{Benzmueller2026Nominals}).
+Applying $\NE(a,v)$ to $H_{a,v}$ forces every $u\in R(v)$ to satisfy $u=v$ and
+$a\in A(v)$. Conversely, boxed exemplification is vacuous if $R(v)=\varnothing$;
+if $R(v)=\{v\}$ and $a\in A(v)$, Scott's first conjunct makes $a\in A(v)$ an
+actual witness at $v$. This matches Wernhard's elimination following Macro~23
+\cite{Wernhard2021} (Macro~24 also guarding the named predicate by actuality).
+\end{proof}
+
+\begin{theorem}[The frame before a bearer]\label{thm:frame}
+Assume \ax{2a}, \ax{3}, and \ax{4}. In base~$K$, every $w\in W$ accesses some
+$v\in R(w)$ with $R(v)=\{v\}$ and $A(v)\neq\varnothing$
+\textup{(}\isaref{MixedCard\_Ax3Collapse}{serial\_and\_terminal}\textup{)}.
+With \symB{} \textup{(}$KB$\textup{)}, $R=\id_W$ and $A(w)\neq\varnothing$ for
+all $w\in W$, giving modal collapse
+$\lfloor\forall\Phi.\,\Phi\to\Box\Phi\rfloor$ and
+$\lfloor\forall\Phi.\,\Phi\leftrightarrow\Box\Phi\rfloor$
+\textup{(}\isaname{R\_identity}, \isaname{actual\_nonempty},
+\isaname{MC\_imp}, \isaname{MC\_iff}\textup{)}.
+\end{theorem}
+
+\begin{proof}
+Lemma~\ref{lem:prelim}(1) applied to \ax{3} at arbitrary $w$ gives $v\in R(w)$
+and $a\in A(v)$ with $\NE(a,v)$. Hence $R$ is serial, ruling out
+$R(v)=\varnothing$ in Lemma~\ref{lem:ne} and giving $R(v)=\{v\}$ and
+$A(v)\neq\varnothing$. Under \symB, $wRv$ implies $vRw$, forcing $w=v$; thus
+$R=\id_W$ and $A(w)\neq\varnothing$ everywhere, making
+$\Phi\leftrightarrow\Box\Phi$ immediate.
+\end{proof}
+
+Unlike Wernhard \cite[App.~A.2]{Wernhard2021} (assuming reflexivity,
+Godlike-essence, and necessary Godlike existence) and Benzm\"uller
+\cite[Theorem~6(c)]{Benzmueller2026Nominals} or Arrowood \cite{Arrowood}
+(assuming \isaname{Ax1Gen}), Theorem~\ref{thm:frame} collapses $R$ before
+\ax{1}, \ax{2b}, finiteness, or any Godlike bearer appears, displaying Koons's
+modal commitment \cite[\S4]{Koons2006} directly on $R$. With $R=\id_W$,
+entailment reduces to local extension inclusion $E_w(X)=\{a\in A(w):X(a,w)\}$.
+
+\begin{theorem}[Local ultrafilter classification]\label{thm:class}
+Under full intensions, models of \ax{1}, \ax{2a}, \ax{2b}, \ax{3}, \ax{4},
+\symB{} on $(D,W)$ correspond bijectively to families of nonempty
+$A(w)\subseteq D$ with proper ultrafilters $U_w$ on $A(w)$: $R=\id_W$,
+$\Pos_w X\iff E_w(X)\in U_w$, and an actual Godlike bearer at $w$ exists iff
+$U_w$ is principal \textup{(}$a\in A(w)\land\God(a,w)\iff\{a\}\in U_w$\textup{)},
+and is then unique.
+\end{theorem}
+
+\begin{proof}
+\emph{Forward} (\isaref{MixedCard\_Ax3Collapse}{classification\_forward}).
+Theorem~\ref{thm:frame} gives $R=\id_W$ and $A(w)\neq\varnothing$. Since
+$(X\ent Y)_w\iff E_w(X)\subseteq E_w(Y)$, \ax{4} makes $\Pos_w X$ depend only
+on $E_w(X)$. Putting $X_S(b,u)\iff b\in S$ ($S\subseteq A(w)$) and
+$U_w=\{S\subseteq A(w):\Pos_w X_S\}$ yields $\Pos_w X\iff E_w(X)\in U_w$.
+Lemma~\ref{lem:prelim}(2), \ax{1}, \ax{4}, and \ax{2a} (via
+$E_w(\neg X_S)=A(w)\setminus S$) make $U_w$ a proper ultrafilter on $A(w)$,
+without even using \ax{2b}. If $\{a\}\in U_w$, then $a\in A(w)$ and every
+$E_w(X)\in U_w$ meets $\{a\}$, giving $\God(a,w)$; conversely, if $a\in A(w)$
+and $\God(a,w)$, $\neg X_{\{a\}}$ cannot be positive, so $\{a\}\in U_w$ by
+\ax{2a}. Uniqueness follows from \ax{2a} alone (\isaname{G\_unique};
+\cite[\S1]{Koons2006}) via $X_{\{a\}}$.
+
+\emph{Converse} (locale \isaname{isolated\_family}, \isaname{family\_recovers},
+and the six \isaname{reconstruction} axioms in Table~\ref{tab:isabelle}).
+Given nonempty $A(w)$ and proper ultrafilters $U_w$ on $A(w)$, set $R=\id_W$
+and $\Pos_w X\iff E_w(X)\in U_w$. The ultrafilter laws give \ax{1}, \ax{2a},
+\ax{4}; $R=\id_W$ gives \ax{2b}, \symB; Lemma~\ref{lem:ne} gives
+$E_w(\NE)=A(w)\in U_w$ (\ax{3}); and $\Pos_w X_S\iff S\in U_w$ recovers $U_w$.
+Distinct worlds carry independent data.
+\end{proof}
+
+\begin{corollary}[Finite actual domains in $K$ and $KB$]\label{cor:finite}
+Assume \ax{1}, \ax{2a}, \ax{3}, \ax{4}. In base~$K$ \textup{(}without \ax{2b},
+\symB\textup{)}, if $A(v)$ is finite whenever $R(v)=\{v\}$, then $\IV$ holds
+\textup{(}\isaname{Th4\_base\_K}\textup{)}. With \symB, every finite $A(w)$ has
+a unique actual Godlike bearer, even when $D,W$ are infinite
+\textup{(}\isaname{exists\_unique\_G\_finite\_actual}\textup{)}. Finite $D$
+suffices for both, proving Theorem~\ref{thm:main}(2).
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:frame}, each $w$ accesses $v$ with $R(v)=\{v\}$ and
+$A(v)\neq\varnothing$. The forward proof at $v$ uses only $R(v)=\{v\}$, \ax{1},
+\ax{2a}, \ax{4}, giving a proper ultrafilter $U_v$ on finite $A(v)$, hence some
+$\{a\}\in U_v$ (\isaname{finite\_member\_singleton}; equivalently, the finite
+conjunction of $\neg(x=a)$ for $a\in A(v)$ cannot be positive by
+Lemma~\ref{lem:prelim}(1)), witnessing IV at $w$. Under \symB, every $w$ has
+$R(w)=\{w\}$.
+\end{proof}
+
+Symmetry \symB{} is needed for $R=\id_W$ (\thy{MixedCard\_BaseK}): take
+$W=\{w_0,w_1\}$ ($w_0\neq w_1$), $D=A(w_0)=A(w_1)=\{a\}$,
+$R(w_0)=R(w_1)=\{w_1\}$, and $\Pos_w X\iff X(a,w_1)$. Evaluation at $(a,w_1)$
+validates \ax{1}, \ax{2a}, \ax{2b}, \ax{4}; Lemma~\ref{lem:ne} gives
+$\NE(a,w_1)$ (\ax{3}) and $\God(a,w_1)$ gives IV (\isaname{Th4}), yet
+$w_0 R w_1$ and $\neg(w_1 R w_0)$ refute \symB{} and $R=\id_W$
+(\isaname{B\_fails}, \isaname{identity\_fails}).
+
+%%===================================================================
+\section{Foundational Scope and Machine Verification}
+\label{sec:scope}
+
+\paragraph{Machine verification.}
+Under Isabelle2025-2 (\texttt{quick\_and\_dirty = false}), session
+\thy{GoedelMixedCardinality} checks 76 named results across three new theories
+with zero \texttt{sorry}, zero \texttt{oops}, and no \isaname{Ax1Gen}. The
+abstract theory \thy{MixedCard\_Ax3Collapse} imports only unmodified \thy{HOML}
+and \thy{BaseDefs} (\texttt{arXiv:2608.07578v4}) with local \texttt{assumes};
+the concrete theories interpret \isaname{R}, \isaname{existsAt}, and
+\isaname{P} explicitly (upstream \thy{HOML} has four Nitpick \texttt{oops}
+checks, yielding no theorems); see Table~\ref{tab:isabelle}.
+
+\begin{table}[tbp]
+\caption{Checked statements (prefix \thy{MixedCard\_}).}
+\label{tab:isabelle}
+\footnotesize
+\renewcommand{\arraystretch}{0.88}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Theory & Selected machine-checked statements \\
+\midrule
+\thy{Countermodel} &
+  \isaname{R\_symm}, \isaname{R\_refl}, \isaname{R\_trans},
+  \isaname{const\_dom}, \isaname{Ax1}, \isaname{Ax2a}, \isaname{Ax2b},
+  \isaname{Ax4}, \isaname{point\_ess}, \isaname{NE\_empty},
+  \isaname{Ax3\_fails}, \isaname{noG}, \isaname{Th4\_fails} \\[1pt]
+\thy{Ax3Collapse} &
+  \isaname{NE\_char}, \isaname{serial\_and\_terminal}, \isaname{R\_identity},
+  \isaname{MC\_iff}, \isaname{projected\_free\_ultrafilter},
+  \isaname{exists\_unique\_G\_finite\_actual}, \isaname{Th4\_base\_K},
+  \isaname{Th4\_finite\_actual}, \isaname{Th4\_finite\_e},
+  \isaname{classification\_forward}; \isaname{isolated\_family}
+  (\isaname{family\_Ax1}--\isaname{family\_B}, \isaname{family\_G},
+  \isaname{family\_recovers});
+  \isaname{reconstruction\_Ax1}--\isaname{reconstruction\_B} \\[1pt]
+\thy{BaseK} &
+  \isaname{Ax1}, \isaname{Ax2a}, \isaname{Ax2b}, \isaname{Ax3}, \isaname{Ax4},
+  \isaname{B\_fails}, \isaname{identity\_fails}, \isaname{Th4} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Semantic scope.}
+The session separates global \texttt{finite (UNIV :: e set)}
+(\isaname{Th4\_finite\_e}, \isaname{Th4\_base\_K\_finite\_e}) from local
+\texttt{finite (actual w)} (\isaname{Th4\_finite\_actual},
+\isaname{exists\_unique\_G\_finite\_actual}). Because
+$\lambda y\,u.\,y=a\land u=v$ is a parameterized lambda term,
+Lemma~\ref{lem:ne}, Theorem~\ref{thm:frame}, and Corollary~\ref{cor:finite}
+hold in all Henkin models of the HOL embedding closed under such terms, whereas
+weaker object-language models need not admit world parameters
+\cite[\S8.3, Prop.~20, Ex.~21]{Benzmueller2026Nominals}.
+
+Theorems~\ref{thm:proj} and~\ref{thm:class} require full powersets so every
+$D\times T$ ($T\subseteq W$) and $S\subseteq A(w)$ is admitted. Restricting
+properties alters choice: for the \emph{modal object language alone} (not a HOL
+Henkin model with Hilbert choice and \texttt{nat}) on $D=\{a\}$,
+$W=\mathbb{N}$, $R=W^2$, $A(n)=\{a\}$, admit only finite or cofinite world
+traces and set $\Pos_n X\iff\tau(X)$ is cofinite. Cofinite sets form an
+ultrafilter on that algebra, validating \ax{1}, \ax{2a}, \ax{2b}, \ax{4},
+\symB{} while each world misses $\mathbb{N}\setminus\{n\}$---a choice-free
+countermodel.
+
+\paragraph{Choice boundary.}
+Isabelle/HOL includes \isaname{Hilbert\_Choice}, and
+\thy{MixedCard\_Countermodel} draws its free ultrafilter via Zorn's lemma
+(\isaref{HOL-Nonstandard\_Analysis}{Free\_Ultrafilter}); full HOL choice on
+prescribed $W$ imposes a choice function on its nonempty subsets.
+Theorem~\ref{thm:proj}, however, is a choice-free $\ZF$ proof for the modal
+signature: \isaname{projected\_free\_ultrafilter} (checked in HOL) uses only
+Separation and inverse images, and the converse instantiates $a\in D$.
+
+\subsection*{Declarations}
+
+\noindent\textit{AI assistance.}
+OpenAI tools assisted with literature comparisons, proof exploration, and
+Isabelle formalization; Anthropic Claude conducted an independent audit of the
+mathematics, formalization, and an earlier manuscript draft; Google Gemini
+assisted with drafting and typesetting the manuscript. The formal session and
+the paper proofs can be verified independently.
+%% Author submission checklist: add the author's personal verification and
+%% responsibility statement here before journal submission.
+
+\smallskip\noindent\textit{Code and data availability.}
+The supplementary archive \textsf{goedel-mixed-cardinality}
+(\url{https://github.com/eminmeydanoglu/goedel-mixed-cardinality}) contains the
+complete Isabelle/HOL session, build instructions in \textsf{README.md}, and
+this article's \LaTeX{} source. No empirical data were generated or analyzed.
+%% Add the versioned Zenodo DOI here once the v0.1 release is archived.
+
+%% Author submission checklist: uncomment and complete before submission.
+%% \smallskip\noindent\textit{Funding.} <author-confirmed funding statement>
+%% \smallskip\noindent\textit{Competing interests.} <author-confirmed statement>
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+
+\end{document}

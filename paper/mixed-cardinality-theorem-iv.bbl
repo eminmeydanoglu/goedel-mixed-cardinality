@@ -1,0 +1,75 @@
+\providecommand{\bysame}{\leavevmode\hbox to3em{\hrulefill}\thinspace}
+\providecommand{\MR}{\relax\ifhmode\unskip\space\fi MR }
+% \MRhref is called by the amsart/book/proc definition of \MR.
+\providecommand{\MRhref}[2]{%
+  \href{http://www.ams.org/mathscinet-getitem?mr=#1}{#2}
+}
+\providecommand{\href}[2]{#2}
+\begin{thebibliography}{10}
+
+\bibitem{Arrowood}
+Drew Arrowood, \emph{Theorem {{\upshape\texttt{R\_is\_identity}}}},
+  \texttt{paper/main.tex},
+  \url{https://github.com/drewarrowood/godel-ontological}.
+
+\bibitem{Benzmueller2026LU}
+Christoph Benzm{\"u}ller, \emph{Demodalising {G}{\"o}del's {G}od?
+  {U}ltrafilters, rigidity and modal collapse revisited}, Logica Universalis,
+  online 26 November, \doi{10.1007/s11787-026-00432-7}, 2026, Ancillary
+  theories: \texttt{arXiv:2608.07578v4}.
+
+\bibitem{Benzmueller2026Nominals}
+\bysame, \emph{Proofs without nominals: {G}{\"o}del's ontological argument, its
+  shallow embedding, and the open questions of the {M}onatshefte {N}otes},
+  arXiv:2609.36279v5, 2026.
+
+\bibitem{BenzmuellerFuenmayor2018}
+Christoph Benzm{\"u}ller and David Fuenmayor, \emph{Can computers help to
+  sharpen our understanding of ontological arguments?},
+  \url{https://orbilu.uni.lu/bitstream/10993/37462/1/C74-4.pdf}, 2018.
+
+\bibitem{Galvan2012}
+Sergio Galvan, \emph{Two types of ontological frame and {G}{\"o}del's
+  ontological proof}, European Journal for Philosophy of Religion \textbf{4}
+  (2012), no.~2, 147--168, \doi{10.24204/ejpr.v4i2.301}.
+
+\bibitem{Koons2006}
+Robert~C. Koons, \emph{Sobel on {G}{\"o}del's ontological proof}, Philosophia
+  Christi \textbf{8} (2006), no.~2, 235--247, \doi{10.5840/pc20068227}.
+
+\bibitem{Lindheim2026}
+Bj{\"o}rn Lindheim, \emph{{G}{\"o}del's lemma {L} under the rigid reading, with
+  no condition on positivity}, Zenodo, \doi{10.5281/zenodo.23795777}, 2026,
+  Bylined Kodakodapa.
+
+\bibitem{Odifreddi2000}
+Piergiorgio Odifreddi, \emph{Ultrafilters, dictators, and gods}, Finite Versus
+  Infinite: Contributions to an Eternal Dilemma (Cristian~S. Calude and
+  Gheorghe P{\u{a}}un, eds.), Discrete Mathematics and Theoretical Computer
+  Science, Springer, London, 2000, pp.~239--245.
+
+\bibitem{OdifreddiGomes2026}
+Piergiorgio Odifreddi and Thiago Gomes, \emph{{G}{\"o}del's ontological proof
+  and its consistency consequences}, Logica Universalis \textbf{20} (2026),
+  no.~1--2, 97--112, \doi{10.1007/s11787-026-00409-6}.
+
+\bibitem{Schwarz2012}
+Wolfgang Schwarz, \emph{Possible worlds and non-principal ultrafilters},
+  \url{https://www.umsu.de/blog/2012/577}, 2012.
+
+\bibitem{Szatkowski2005}
+Miros{\l}aw Szatkowski, \emph{Semantic analysis of some variants of
+  {A}nderson-like ontological proofs}, Studia Logica \textbf{79} (2005), no.~3,
+  317--355, \doi{10.1007/s11225-005-3610-y}.
+
+\bibitem{Usuba2024}
+Toshimichi Usuba, \emph{A note on {{\L}o{\'s}}'s theorem without the axiom of
+  choice}, Bulletin of the Polish Academy of Sciences. Mathematics \textbf{72}
+  (2024), 17--44, Preprint \texttt{arXiv:2311.14267}.
+
+\bibitem{Wernhard2021}
+Christoph Wernhard, \emph{Applying second-order quantifier elimination in
+  inspecting {G}{\"o}del's ontological proof}, CEUR Workshop Proceedings, vol.
+  3009, 2021, Extended: \texttt{arXiv:2110.11108}, pp.~98--111.
+
+\end{thebibliography}

@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this formalization, please cite it as below."
+title: "Mixed Cardinalities in Gödel's Theorem IV: Isabelle/HOL formalization and note"
+authors:
+  - family-names: "Meydanoğlu"
+    given-names: "Mehmet Emin"
+    affiliation: "Istanbul Technical University"
+license: CC-BY-4.0
+repository-code: "https://github.com/eminmeydanoglu/goedel-mixed-cardinality"
+version: "0.1"
+date-released: "2026-12-07"

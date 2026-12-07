@@ -1,0 +1,17 @@
+{
+  "title": "Mixed Cardinalities in Gödel's Theorem IV: Isabelle/HOL formalization and note",
+  "upload_type": "software",
+  "description": "Isabelle/HOL (Isabelle2025-2) formalization and accompanying note answering the mixed-cardinality question in §4.1 (fn. 25) of C. Benzmüller, \"Demodalising Gödel's God?\" (Logica Universalis, 2026). Without Ax3, the five premises of Th4_finite admit a countermodel with one individual and infinitely many worlds; restoring Ax3 with symmetry forces identity accessibility and a unique Godlike individual on every finite actual domain.",
+  "creators": [
+    {
+      "name": "Meydanoğlu, Mehmet Emin",
+      "affiliation": "Istanbul Technical University"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "keywords": ["higher-order modal logic", "ultrafilters", "necessary existence", "Gödel's ontological argument", "Isabelle/HOL"],
+  "related_identifiers": [
+    {"identifier": "10.1007/s11787-026-00432-7", "relation": "isSupplementTo", "scheme": "doi"},
+    {"identifier": "arXiv:2608.07578", "relation": "references", "scheme": "arxiv"}
+  ]
+}
