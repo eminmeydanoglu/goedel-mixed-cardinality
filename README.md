@@ -1,5 +1,7 @@
 # Mixed cardinalities in Gödel’s Theorem IV
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24946227.svg)](https://doi.org/10.5281/zenodo.24946227)
+
 Does Theorem IV follow with finitely many individuals and infinitely many worlds? Benzmüller asks this in §4.1 of *Demodalising Gödel’s God?* Footnote 25 identifies the finite theorem in the ancillary Isabelle session. IV says that every world accesses a world with an actual individual bearing all its positive properties. [Article](https://doi.org/10.1007/s11787-026-00432-7) · [Versioned source](https://arxiv.org/abs/2608.07578v4)
 
 * **The five premises of `Th4_finite`** admit a countermodel with one individual, countably many worlds, universal accessibility and a constant actual domain. Section 3 gives a **paper proof in ZF**. Under full-intension semantics, for fixed nonempty world set W and fixed finite nonempty individual set D, a countermodel exists exactly when W carries a free ultrafilter.
