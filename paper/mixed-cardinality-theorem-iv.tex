@@ -26,13 +26,15 @@
 \usepackage{tabularx}
 \usepackage{url}
 \usepackage{csquotes}
+\usepackage{xcolor}
 
-%% Suppress harmless lmodern bold-sans substitution warning under birkjour's
-%% \bfdefault=b setting.
+%% Bold-sans substitution for birkjour's \bfdefault=b under Latin Modern.
 \makeatletter
 \input{t1lmss.fd}
 \DeclareFontShape{T1}{lmss}{b}{n}{<->ssub*lmss/bx/n}{}
 \makeatother
+
+\usepackage[colorlinks,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
 
 %% ---- birkjour / modern-LaTeX \ref compatibility -------------------
 %% birkjour.cls (~line 792) defines \@newref/\@newpageref via \@firstoftwo /
@@ -70,8 +72,8 @@
 \newcommand{\NE}{\mathsf{NE}}
 \newcommand{\Ess}{\mathsf{Ess}}
 \newcommand{\IV}{\mathrm{IV}}
-\newcommand{\ax}[1]{\textup{\textsf{Ax#1}}}
-\newcommand{\symB}{\textup{\textsf{B}}}
+\newcommand{\ax}[1]{\textup{\textbf{Ax#1}}}
+\newcommand{\symB}{\textup{\textbf{B}}}
 \newcommand{\U}{\mathcal{U}}
 \newcommand{\V}{\mathcal{V}}
 \newcommand{\pow}{\mathcal{P}}
@@ -108,7 +110,7 @@
 \begin{abstract}
 Benzm\"uller asks whether G\"odel's Theorem~IV ($\Diamond\exists^{E} x\,\God x$)
 follows from the binary axioms over finitely many individuals and infinitely
-many worlds. For the five premises of \isaref{GoedelAx1Gen}{Th4\_finite}
+many worlds. For the five premises of his finite theorem
 (\ax{1}, \ax{2a}, \ax{2b}, \ax{4}, \symB), a full-intension countermodel on
 prescribed nonempty $W$ and finite nonempty $D$ exists in $\ZF$ iff $W$ carries
 a free ultrafilter; proving that such an ultrafilter is required uses only
@@ -181,7 +183,7 @@ $Rxy\to x=y$ from reflexivity, Godlike-essence, and necessary Godlike
 existence. Benzm\"uller \cite{Benzmueller2026Nominals} derives identity-only
 edges in Theorem~6(c) (variant~2) from \isaname{Ax1Gen} and uses the point
 intension $\lambda y\,u.\,y=a\land u=v$ in Theorem~7 (variant~3); Arrowood's
-\isaname{R\_is\_identity} \cite{Arrowood} likewise assumes \isaname{Ax1Gen}.
+\mbox{\textsf{R\textunderscore is\textunderscore identity}} \cite{Arrowood} likewise assumes \isaname{Ax1Gen}.
 Koons \cite[\S1, \S4]{Koons2006} gives the equality--complement uniqueness
 proof and stresses the modal commitment of positive contingency-free existence.
 Section~\ref{sec:ax3} applies the point intension directly to \ax{3},
@@ -191,7 +193,7 @@ $KB$; Section~\ref{sec:scope} records the Isabelle/HOL verification and
 foundational boundaries.
 
 %%===================================================================
-\section{Formal Setting and Base-$K$ Preliminaries}
+\section{\texorpdfstring{Formal Setting and Base-$K$ Preliminaries}{Formal Setting and Base-K Preliminaries}}
 \label{sec:setting}
 
 Following \thy{HOML} and \thy{BaseDefs} \cite{Benzmueller2026LU}, a frame has
@@ -238,8 +240,7 @@ Name & Universally closed clause & Used in \isaname{Th4\_finite} \\
 \end{table}
 
 In base~$K$, \ax{2a} and \ax{4} alone ensure every positive property has an
-accessible actual instance (\isaref{MixedCard\_Ax3Collapse}{T1gen},
-\isaname{P\_universal}), since an unexemplified one would vacuously entail its
+accessible actual instance,\footnote{Isabelle: \isaref{MixedCard\_Ax3Collapse}{T1gen}, \isaname{P\_universal}.} since an unexemplified one would vacuously entail its
 negation.
 
 \begin{lemma}[Base-$K$ preliminaries]\label{lem:prelim}
@@ -277,10 +278,9 @@ $\V$ gives \ax{1} and \ax{2a}; world-independence gives \ax{2b}; under $R=W^2$
 and $A(m)=\{a\}$, $(X\ent Y)_n$ is $\tau(X)\subseteq\tau(Y)$, giving \ax{4};
 and $R=W^2$ gives \symB. Each co-singleton $\mathbb{N}\setminus\{n\}\in\V$
 yields a positive property missed by $a$ at $n$, so $\God$ is empty and IV
-fails everywhere (\isaname{noG}, \isaname{Th4\_fails}). The point intension
-$H_{a,n}(b,u)\iff (b=a\land u=n)$ is a Scott essence of $a$ at $n$
-(\isaname{point\_ess}) unexemplified at $n+1$, so $\NE$ is empty and \ax{3}
-fails everywhere (\isaname{NE\_empty}, \isaname{Ax3\_fails}). The cofinite
+fails everywhere.\footnote{Isabelle: \isaname{noG}, \isaname{Th4\_fails}.} The point intension
+$H_{a,n}(b,u)\iff (b=a\land u=n)$ is a Scott essence of $a$ at $n$ unexemplified at $n+1$,\footnote{Isabelle: \isaname{point\_ess}.} so $\NE$ is empty and \ax{3}
+fails everywhere.\footnote{Isabelle: \isaname{NE\_empty}, \isaname{Ax3\_fails}.} The cofinite
 filter alone fails \ax{2a} on the even--odd partition of $\mathbb{N}$.
 
 To see that a free ultrafilter on $W$ is required, note that \ax{2b} plus
@@ -336,8 +336,7 @@ $\{v\}\in\V$, then $(D\times\{v\})\cap C_w\in\U_w$. This intersection is
 $\varnothing$ if $v\notin R(w)$ (contradicting properness) and the finite set
 $A(v)\times\{v\}$ if $v\in R(w)$. Any proper ultrafilter containing a finite
 set $S$ contains a singleton, else intersecting $S$ with
-$(D\times W)\setminus\{s\}\in\U_w$ ($s\in S$) puts $\varnothing\in\U_w$
-(\isaref{MixedCard\_Ax3Collapse}{finite\_member\_singleton}). Thus some
+$(D\times W)\setminus\{s\}\in\U_w$ ($s\in S$) puts $\varnothing\in\U_w$.\footnote{Isabelle: \isaref{MixedCard\_Ax3Collapse}{finite\_member\_singleton}.} Thus some
 $\{(a,v)\}\in\U_w$, contradicting Lemma~\ref{lem:principal}(3). Note that $D$
 may be infinite and $|A(v)|$ unbounded, with no choice from fibres.
 
@@ -368,7 +367,7 @@ $\mathbb{N}$, while Blass's model has only principal ultrafilters
 \end{remark}
 
 %%===================================================================
-\section{Restoring \ax{3}: Frame Collapse, Classification, and Base~$K$}
+\section{\texorpdfstring{Restoring \ax{3}: Frame Collapse, Classification, and Base~$K$}{Restoring Ax3: Frame Collapse, Classification, and Base K}}
 \label{sec:ax3}
 
 Why does restoring \ax{3} ($\Pos(\NE)$) reverse the verdict? Under higher-order
@@ -437,7 +436,7 @@ and is then unique.
 \end{theorem}
 
 \begin{proof}
-\emph{Forward} (\isaref{MixedCard\_Ax3Collapse}{classification\_forward}).
+\emph{Forward}.\footnote{Isabelle: \isaref{MixedCard\_Ax3Collapse}{classification\_forward}.}
 Theorem~\ref{thm:frame} gives $R=\id_W$ and $A(w)\neq\varnothing$. Since
 $(X\ent Y)_w\iff E_w(X)\subseteq E_w(Y)$, \ax{4} makes $\Pos_w X$ depend only
 on $E_w(X)$. Putting $X_S(b,u)\iff b\in S$ ($S\subseteq A(w)$) and
@@ -478,13 +477,12 @@ Lemma~\ref{lem:prelim}(1)), witnessing IV at $w$. Under \symB, every $w$ has
 $R(w)=\{w\}$.
 \end{proof}
 
-Symmetry \symB{} is needed for $R=\id_W$ (\thy{MixedCard\_BaseK}): take
+Symmetry \symB{} is needed for $R=\id_W$:\footnote{Isabelle: \thy{MixedCard\_BaseK}.} take
 $W=\{w_0,w_1\}$ ($w_0\neq w_1$), $D=A(w_0)=A(w_1)=\{a\}$,
 $R(w_0)=R(w_1)=\{w_1\}$, and $\Pos_w X\iff X(a,w_1)$. Evaluation at $(a,w_1)$
 validates \ax{1}, \ax{2a}, \ax{2b}, \ax{4}; Lemma~\ref{lem:ne} gives
-$\NE(a,w_1)$ (\ax{3}) and $\God(a,w_1)$ gives IV (\isaname{Th4}), yet
-$w_0 R w_1$ and $\neg(w_1 R w_0)$ refute \symB{} and $R=\id_W$
-(\isaname{B\_fails}, \isaname{identity\_fails}).
+$\NE(a,w_1)$ (\ax{3}) and $\God(a,w_1)$ gives IV,\footnote{Isabelle: \isaname{Th4}.} yet
+$w_0 R w_1$ and $\neg(w_1 R w_0)$ refute \symB{} and $R=\id_W$.\footnote{Isabelle: \isaname{B\_fails}, \isaname{identity\_fails}.}
 
 %%===================================================================
 \section{Foundational Scope and Machine Verification}
@@ -531,10 +529,8 @@ Theory & Selected machine-checked statements \\
 \end{table}
 
 \paragraph{Semantic scope.}
-The session separates global \texttt{finite (UNIV :: e set)}
-(\isaname{Th4\_finite\_e}, \isaname{Th4\_base\_K\_finite\_e}) from local
-\texttt{finite (actual w)} (\isaname{Th4\_finite\_actual},
-\isaname{exists\_unique\_G\_finite\_actual}). Because
+The session separates global \texttt{finite (UNIV :: e set)} from local
+\texttt{finite (actual w)}.\footnote{Isabelle: \isaname{Th4\_finite\_e} and \isaname{Th4\_base\_K\_finite\_e} for the global condition; \isaname{Th4\_finite\_actual} and \isaname{exists\_unique\_G\_finite\_actual} for the local one.} Because
 $\lambda y\,u.\,y=a\land u=v$ is a parameterized lambda term,
 Lemma~\ref{lem:ne}, Theorem~\ref{thm:frame}, and Corollary~\ref{cor:finite}
 hold in all Henkin models of the HOL embedding closed under such terms, whereas
@@ -553,8 +549,7 @@ countermodel.
 
 \paragraph{Choice boundary.}
 Isabelle/HOL includes \isaname{Hilbert\_Choice}, and
-\thy{MixedCard\_Countermodel} draws its free ultrafilter via Zorn's lemma
-(\isaref{HOL-Nonstandard\_Analysis}{Free\_Ultrafilter}); full HOL choice on
+\thy{MixedCard\_Countermodel} draws its free ultrafilter via Zorn's lemma;\footnote{Isabelle: \isaref{HOL-Nonstandard\_Analysis}{Free\_Ultrafilter}.} full HOL choice on
 prescribed $W$ imposes a choice function on its nonempty subsets.
 Theorem~\ref{thm:proj}, however, is a choice-free $\ZF$ proof for the modal
 signature: \isaname{projected\_free\_ultrafilter} (checked in HOL) uses only
