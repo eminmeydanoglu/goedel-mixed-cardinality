@@ -110,16 +110,17 @@
 \begin{abstract}
 Benzm\"uller asks whether G\"odel's Theorem~IV ($\Diamond\exists^{E} x\,\God x$)
 follows from the binary axioms over finitely many individuals and infinitely
-many worlds. For the five premises of his finite theorem
-(\ax{1}, \ax{2a}, \ax{2b}, \ax{4}, \symB), a full-intension countermodel on
-prescribed nonempty $W$ and finite nonempty $D$ exists in $\ZF$ iff $W$ carries
-a free ultrafilter; proving that such an ultrafilter is required uses only
-finite actual domains at successors of one failure world, without \symB.
-Restoring \ax{3} ($\Pos(\NE)$) reverses the answer for finite $D$ regardless of
-$|W|$: \ax{2a}, \ax{3}, \ax{4}, and \symB{} force identity accessibility and
-nonempty actual domains before any Godlike bearer appears, classifying models
-by local ultrafilter families on the actual domains and giving each finite one
-a unique Godlike individual. The HOL results are verified in Isabelle/HOL.
+many worlds. The answer turns on \ax{3} ($\Pos(\NE)$), which his finite
+theorem omits. Under its five premises (\ax{1}, \ax{2a}, \ax{2b}, \ax{4},
+\symB), a full-intension countermodel on prescribed nonempty $W$ and finite
+nonempty $D$ exists in $\ZF$ if and only if $W$ carries a free ultrafilter.
+Proving that this ultrafilter is required uses only finite actual domains at
+the successors of one failure world, without \symB. Restoring \ax{3} reverses
+the answer for finite $D$, regardless of $|W|$: \ax{2a}, \ax{3}, \ax{4}, and
+\symB{} force identity accessibility and nonempty actual domains before any
+Godlike bearer appears. Models of the six axioms are thus classified by local
+ultrafilter families on the actual domains, giving each finite one a unique
+Godlike individual. The HOL results are verified in Isabelle/HOL.
 \end{abstract}
 
 \maketitle
@@ -128,23 +129,27 @@ a unique Godlike individual. The HOL results are verified in Isabelle/HOL.
 \section{Introduction and Main Result}
 \label{sec:intro}
 
-In G\"odel's modal ontological argument, finitely many individuals do not make
-the property algebra finite: over infinitely many worlds, even one individual
-supports infinitely many intensions. Finite-set ultrafilter principality
-therefore does not immediately yield Theorem~IV ($\Diamond\exists^{E} x\,\God x$)
-under binary conjunction. Benzm\"uller \cite[\S4.1 and fn.~25]{Benzmueller2026LU}
-notes that \isaref{GoedelAx1Gen}{Th4\_finite} assumes \emph{both} sorts finite
-and leaves open \enquote{whether Theorem~IV already follows from the binary
-axioms over finitely many individuals but infinitely many worlds.}
+When both individuals and worlds are finite, the set of property intensions is
+finite as well, so finite-set ultrafilter principality yields G\"odel's
+Theorem~IV ($\Diamond\exists^{E} x\,\God x$) from the binary axioms. Once the
+set of worlds is infinite, however, even one individual supports infinitely
+many intensions, because a property can pick out that individual at any subset
+of the worlds. Finite-set principality therefore does not immediately apply.
+Benzm\"uller \cite[\S4.1 and fn.~25]{Benzmueller2026LU} notes that
+\isaref{GoedelAx1Gen}{Th4\_finite} assumes \emph{both} sorts finite, and leaves
+open \enquote{whether Theorem~IV already follows from the binary axioms over
+finitely many individuals but infinitely many worlds.}
 
-A decisive split sits in \thy{GoedelAx1Gen} (\texttt{arXiv:2608.07578v4}):
-its binary theory has six axioms (Table~\ref{tab:axioms}), yet
-\isaname{Th4\_finite} omits \ax{3} ($\Pos(\NE)$), giving opposite answers.
+This paper settles that question and uncovers a sharp split inside
+\mbox{\thy{GoedelAx1Gen}} (\texttt{arXiv:2608.07578v4}). Its binary theory has
+six axioms (Table~\ref{tab:axioms}), yet \isaname{Th4\_finite} omits \ax{3}
+($\Pos(\NE)$, the positivity of necessary existence). Including or omitting
+this single axiom produces opposite answers.
 
 \begin{theorem}[Mixed cardinalities]\label{thm:main}
 Fix nonempty sets $W$ \textup{(}worlds\textup{)} and $D$
-\textup{(}individuals\textup{)}, with $D$ finite, interpreting properties as
-all subsets of $D\times W$.
+\textup{(}individuals\textup{)}, with $D$ finite, where properties are
+interpreted as all subsets of $D\times W$.
 \begin{enumerate}
 \item In $\ZF$, a countermodel to Theorem~$\IV$ on $(D,W)$ satisfying the five
       premises of \isaref{GoedelAx1Gen}{Th4\_finite} \textup{(}\ax{1},
@@ -158,54 +163,84 @@ all subsets of $D\times W$.
 \end{enumerate}
 \end{theorem}
 
-On the five-premise side, Szatkowski \cite[pp.~318--319]{Szatkowski2005} builds
-a nonprincipal ultrafilter obstruction on $\omega$ individuals; Galvan
-\cite[pp.~159--164]{Galvan2012} credits Szatkowski for the co-singleton
-obstruction and states the finite-positive-member principality criterion;
+The mechanism behind this split is simple. Without \ax{3}, worlds remain free
+to access one another, so properties of one individual vary freely across $W$
+and a free ultrafilter on $W$ can block any Godlike individual. Once \ax{3} is
+restored alongside \symB, higher-order comprehension collapses $R$ to the
+identity before finiteness or any Godlike bearer enters. Each world is then
+isolated, reducing positivity to an ultrafilter on its local actual domain,
+which is principal whenever that domain is finite.
+
+\paragraph{Prior work on ultrafilters and Theorem~IV\@.}
+Several studies link Theorem~IV to ultrafilters over the domain of individuals.
+Szatkowski \cite[pp.~318--319]{Szatkowski2005} builds a nonprincipal
+ultrafilter obstruction on $\omega$ individuals. Galvan
+\cite[pp.~159--164]{Galvan2012} credits Szatkowski for this co-singleton
+obstruction and states the finite-positive-member principality criterion.
 Odifreddi \cite[Theorems~1.1, 3.1]{Odifreddi2000} and Odifreddi and Gomes
 \cite[Theorem~3.2]{OdifreddiGomes2026} apply finite-base principality over
-individuals. Benzm\"uller's \thy{Th4Underivability}
+individuals. In the same setting, Benzm\"uller's \thy{Th4Underivability}
 \cite[\S4.1]{Benzmueller2026LU} places a free ultrafilter on $\mathbb{N}$
-individuals at one reflexive world, satisfying \ax{3}. Closer to world-based
-models, Lindheim \cite[Claim~K2]{Lindheim2026} evaluates one individual's
-properties by three-world majority traces, losing binary \ax{1} when two
-majorities meet in a singleton; Schwarz \cite{Schwarz2012} uses world
-co-singletons to exclude every world; and Benzm\"uller and Fuenmayor
-\cite[\S2.6]{BenzmuellerFuenmayor2018} discuss ultrafilters on individual--world
-pairs. Section~\ref{sec:five} proves the choice-free $\ZF$ equivalence on
-prescribed $W$: any failure with finite accessible actual domains projects to a
-free ultrafilter on $W$ without \symB.
+individuals at one reflexive world, satisfying \ax{3}.
 
-On the \ax{3} side, Wernhard \cite[Macros~23--24]{Wernhard2021} eliminated
-second-order quantifiers in Scott's $\NE$ definiens (Macro~24 also guarding the
-named predicate by actuality), and in \cite[App.~A.2]{Wernhard2021} derived
-$Rxy\to x=y$ from reflexivity, Godlike-essence, and necessary Godlike
-existence. Benzm\"uller \cite{Benzmueller2026Nominals} derives identity-only
-edges in Theorem~6(c) (variant~2) from \isaname{Ax1Gen} and uses the point
-intension $\lambda y\,u.\,y=a\land u=v$ in Theorem~7 (variant~3); Arrowood's
-\mbox{\textsf{R\textunderscore is\textunderscore identity}} \cite{Arrowood} likewise assumes \isaname{Ax1Gen}.
-Koons \cite[\S1, \S4]{Koons2006} gives the equality--complement uniqueness
-proof and stresses the modal commitment of positive contingency-free existence.
-Section~\ref{sec:ax3} applies the point intension directly to \ax{3},
-collapsing $R$ \emph{before} \ax{1}, \ax{2b}, finiteness, or any Godlike bearer
-enters, classifying all full-intension models, and separating base~$K$ from
-$KB$; Section~\ref{sec:scope} records the Isabelle/HOL verification and
-foundational boundaries.
+A smaller strand of work turns to worlds or individual--world pairs. Lindheim
+\cite[Claim~K2]{Lindheim2026} evaluates one individual's properties by
+three-world majority traces, losing binary \ax{1} when two majorities meet in a
+singleton. Schwarz \cite{Schwarz2012} uses world co-singletons to exclude every
+world. Benzm\"uller and Fuenmayor \cite[\S2.6]{BenzmuellerFuenmayor2018}
+discuss ultrafilters on individual--world pairs.
+
+What Section~\ref{sec:five} adds is the exact, choice-free $\ZF$ equivalence on
+a prescribed world set $W$: whenever Theorem~IV fails at a world whose
+accessible worlds all have finite actual domains, the model projects to a free
+ultrafilter on $W$, without using \symB.
+
+\paragraph{Prior work on \ax{3} and frame collapse.}
+The second part of Theorem~\ref{thm:main} builds on earlier studies of Scott's
+necessary existence predicate $\NE$ and modal collapse. Wernhard
+\cite[Macros~23--24]{Wernhard2021} eliminated second-order quantifiers in
+Scott's definiens of $\NE$, with Macro~24 also guarding the named predicate by
+actuality. In \cite[App.~A.2]{Wernhard2021}, he derived $Rxy\to x=y$ from
+reflexivity, Godlike-essence, and necessary Godlike existence. Benzm\"uller
+\cite{Benzmueller2026Nominals} derives identity-only edges in Theorem~6(c)
+(variant~2) from \isaname{Ax1Gen}, and uses the point intension
+$\lambda y\,u.\,y=a\land u=v$ in Theorem~7 (variant~3). Arrowood's
+\mbox{\textsf{R\textunderscore is\textunderscore identity}} \cite{Arrowood}
+likewise assumes \isaname{Ax1Gen}. On uniqueness and modal force, Koons
+\cite[\S1, \S4]{Koons2006} gives the equality--complement uniqueness proof and
+stresses the modal commitment of positive contingency-free existence.
+
+Building on these ingredients, Section~\ref{sec:ax3} applies the point
+intension directly to \ax{3}. This collapses $R$ \emph{before} \ax{1}, \ax{2b},
+finiteness, or any Godlike bearer enters, classifies all full-intension models
+of the six axioms by local ultrafilter families, and separates base~$K$ from
+$KB$. Finally, Section~\ref{sec:scope} records the Isabelle/HOL verification
+and clarifies the semantic and set-theoretic boundaries.
 
 %%===================================================================
 \section{\texorpdfstring{Formal Setting and Base-$K$ Preliminaries}{Formal Setting and Base-K Preliminaries}}
 \label{sec:setting}
 
-Following \thy{HOML} and \thy{BaseDefs} \cite{Benzmueller2026LU}, a frame has
-nonempty $W$ (worlds) and $D$ (possible individuals), accessibility
-$R\subseteq W\times W$ ($wRv$, $R(w)=\{v:wRv\}$), and actual domains
-$A(w)\subseteq D$ ($a@w$), none assumed nonempty, constant, or monotone.
-Intensions $X\subseteq D\times W$ ($X(a,w)$ or $(a,w)\in X$) carry pointwise
-Boolean operations; $\Box,\Diamond$ quantify over $R(w)$,
-$\forall^{E},\exists^{E}$ over $A(w)$, and unmarked quantifiers over $D$ or
-admitted intensions ($\pow(D\times W)$ in
-Sections~\ref{sec:five}--\ref{sec:ax3}). With primitive $\Pos_w X$,
-\thy{BaseDefs} defines
+Following \thy{HOML} and \thy{BaseDefs} \cite{Benzmueller2026LU}, a frame
+consists of a nonempty set $W$ of worlds, a nonempty set $D$ of possible
+individuals, an accessibility relation $R\subseteq W\times W$, and an actual
+domain $A(w)\subseteq D$ for each world $w\in W$. We write $wRv$ for
+$(w,v)\in R$, set $R(w)=\{v\in W : wRv\}$, and write $a@w$ for $a\in A(w)$. No
+prior conditions are imposed on the actual domains $A(w)$: they are not assumed
+nonempty, constant, or monotone along $R$.
+
+Property intensions are subsets $X\subseteq D\times W$, written interchangeably
+as $X(a,w)$ or $(a,w)\in X$, equipped with pointwise Boolean operations. The
+modal operators $\Box$ and $\Diamond$ quantify over $R(w)$. The actualist
+quantifiers $\forall^{E}$ and $\exists^{E}$ range over $A(w)$, whereas unmarked
+quantifiers range over all of $D$ or over the admitted intensions. Throughout
+Sections~\ref{sec:five} and~\ref{sec:ax3}, we work under full-intension
+semantics, where the admitted intensions are all subsets of $D\times W$, namely
+$\pow(D\times W)$.
+
+Taking a primitive positivity predicate $\Pos_w X$ (\enquote{$X$ is positive at
+$w$}), \thy{BaseDefs} defines necessary entailment, Godlikeness, Scott essence,
+and necessary existence as follows:
 \begin{align*}
  (X\ent Y)_w &\iff
    \forall v\in R(w)\;\forall b\in A(v)\,\bigl[X(b,v)\to Y(b,v)\bigr],\\
@@ -215,10 +250,12 @@ Sections~\ref{sec:five}--\ref{sec:ax3}). With primitive $\Pos_w X$,
  \NE(a,w) &\iff \forall X\,\bigl[\Ess(X,a,w) \to
    \forall v\in R(w)\;\exists b\in A(v)\,X(b,v)\bigr].
 \end{align*}
-Scott's first conjunct $X(a,w)$ requires exemplification at $(a,w)$ even when
-$a\notin A(w)$. Theorem~IV is $\lfloor\Diamond\exists^{E} x\,\God x\rfloor$.
-Table~\ref{tab:axioms} lists the six axioms of \thy{GoedelAx1Gen} (ll.~19--26);
-\isaname{Ax1Gen} (l.~121) is never assumed.
+In $\Ess(X,a,w)$, Scott's first conjunct $X(a,w)$ requires exemplification at
+$(a,w)$ even when $a\notin A(w)$. Writing $\lfloor\varphi\rfloor$ for validity
+at every world, G\"odel's Theorem~IV is $\lfloor\Diamond\exists^{E} x\,\God x\rfloor$.
+Table~\ref{tab:axioms} lists the six binary axioms of \thy{GoedelAx1Gen}
+(ll.~19--26); the infinitary conjunction axiom \isaname{Ax1Gen} (l.~121) is
+never assumed.
 
 \begin{table}[tbp]
 \caption{Binary axioms in \thy{GoedelAx1Gen} (ll.~19--26).}
@@ -239,143 +276,210 @@ Name & Universally closed clause & Used in \isaname{Th4\_finite} \\
 \end{tabularx}
 \end{table}
 
-In base~$K$, \ax{2a} and \ax{4} alone ensure every positive property has an
-accessible actual instance,\footnote{Isabelle: \isaref{MixedCard\_Ax3Collapse}{T1gen}, \isaname{P\_universal}.} since an unexemplified one would vacuously entail its
-negation.
+Before examining the two cases of Theorem~\ref{thm:main}, we record a basic
+fact that holds already in base~$K$ from \ax{2a} and \ax{4} alone.\footnote{Isabelle: \isaref{MixedCard\_Ax3Collapse}{T1gen}, \isaname{P\_universal}.}
+Because an unexemplified property vacuously entails its own negation, every
+positive property must have an actual instance at some accessible world.
 
 \begin{lemma}[Base-$K$ preliminaries]\label{lem:prelim}
 Under \ax{2a} and \ax{4}, for every $w\in W$:
-\textup{(1)}~$\Pos_w X$ gives $X(a,v)$ for some $v\in R(w)$, $a\in A(v)$;
+\textup{(1)}~if $\Pos_w X$, then $X(a,v)$ holds for some $v\in R(w)$ and
+$a\in A(v)$;
 \textup{(2)}~$\neg\Pos_w\varnothing$ and $\Pos_w(D\times W)$.
 \end{lemma}
 
 \begin{proof}
-If $\Pos_w X$ had no accessible actual instance from $w$, then
-$(X\ent\neg X)_w$ holds vacuously, giving $\Pos_w(\neg X)$ by \ax{4} and
-contradicting \ax{2a}. Applying~(1) to $\varnothing$ excludes it, and \ax{2a}
-makes $D\times W$ positive.
+(1) Suppose $\Pos_w X$ holds, and suppose for contradiction that no $v\in R(w)$
+and $a\in A(v)$ satisfy $X(a,v)$. Then $X(b,v)\to \neg X(b,v)$ holds vacuously
+for all $v\in R(w)$ and $b\in A(v)$, giving $(X\ent\neg X)_w$. By \ax{4}, this
+yields $\Pos_w(\neg X)$, contradicting \ax{2a}.
+
+(2) The empty intension $\varnothing$ has no instances anywhere, so part~(1)
+rules out $\Pos_w\varnothing$. Applying \ax{2a} to $\varnothing$ then gives
+$\Pos_w(D\times W)$.
 \end{proof}
 
 %%===================================================================
 \section{Five Premises and the Prescribed Set of Worlds}
 \label{sec:five}
 
-Without \ax{3}, worlds need not be isolated, so properties of one individual
-vary freely across infinitely many worlds. Placing a free ultrafilter on the
-worlds refutes Theorem~IV in $S5$; conversely, inverse-image projection
-extracts a free ultrafilter on $W$ from any countermodel with finite accessible
-actual domains.
+We first examine the five premises of \isaref{GoedelAx1Gen}{Th4\_finite},
+where \ax{3} is omitted. Without \ax{3}, worlds remain free to access one
+another, so the properties of even a single individual can vary arbitrarily
+across an infinite set of worlds. Placing a free ultrafilter on the world set
+therefore refutes Theorem~IV already in $S5$. Conversely, pulling positivity
+back along the projection onto $W$ extracts a free ultrafilter on $W$ from any
+countermodel whose accessible actual domains are finite, without invoking
+\symB.
 
-Ultrafilters are proper throughout; on a powerset, \emph{free} means
-nonprincipal (no singleton). For \thy{MixedCard\_Countermodel}, put $D=\{a\}$,
-$W=\mathbb{N}$, $R=W^2$ ($S5$), $A(n)=\{a\}$, and for a free ultrafilter $\V$
-on $\mathbb{N}$ set
+Throughout the paper, all ultrafilters are proper; on a powerset, \emph{free}
+means nonprincipal (containing no singleton). We begin with the concrete
+countermodel formalized in \thy{MixedCard\_Countermodel}. Set $D=\{a\}$,
+$W=\mathbb{N}$, $R=W^2$ (giving $S5$), and $A(n)=\{a\}$ for every
+$n\in\mathbb{N}$. Given a free ultrafilter $\V$ on $\mathbb{N}$, define the
+world trace of an intension $X$ and the positivity predicate at each world $n$
+by
 \[
  \tau(X)=\{m\in\mathbb{N}:X(a,m)\}, \qquad \Pos_n X \iff \tau(X)\in\V.
 \]
-Since $\tau\colon\pow(D\times W)\to\pow(\mathbb{N})$ is a Boolean isomorphism,
-$\V$ gives \ax{1} and \ax{2a}; world-independence gives \ax{2b}; under $R=W^2$
-and $A(m)=\{a\}$, $(X\ent Y)_n$ is $\tau(X)\subseteq\tau(Y)$, giving \ax{4};
-and $R=W^2$ gives \symB. Each co-singleton $\mathbb{N}\setminus\{n\}\in\V$
-yields a positive property missed by $a$ at $n$, so $\God$ is empty and IV
-fails everywhere.\footnote{Isabelle: \isaname{noG}, \isaname{Th4\_fails}.} The point intension
-$H_{a,n}(b,u)\iff (b=a\land u=n)$ is a Scott essence of $a$ at $n$ unexemplified at $n+1$,\footnote{Isabelle: \isaname{point\_ess}.} so $\NE$ is empty and \ax{3}
-fails everywhere.\footnote{Isabelle: \isaname{NE\_empty}, \isaname{Ax3\_fails}.} The cofinite
-filter alone fails \ax{2a} on the even--odd partition of $\mathbb{N}$.
+The map $\tau\colon\pow(D\times W)\to\pow(\mathbb{N})$ is a Boolean
+isomorphism, so the ultrafilter laws for $\V$ immediately give \ax{1} and
+\ax{2a}. Positivity does not depend on the world $n$, which gives \ax{2b}.
+Because $R=W^2$ and $A(m)=\{a\}$ for every $m$, necessary entailment
+$(X\ent Y)_n$ reduces to $\tau(X)\subseteq\tau(Y)$, so upward closure of $\V$
+gives \ax{4}. Symmetry \symB{} holds since $R=W^2$.
 
-To see that a free ultrafilter on $W$ is required, note that \ax{2b} plus
-ultrafilter maximality keeps positivity invariant along edges $wRv$ without
-\symB.
+Yet Theorem~IV fails at every world $n\in\mathbb{N}$. Because $\V$ is free,
+each co-singleton $\mathbb{N}\setminus\{n\}$ belongs to $\V$. The
+corresponding property holds of $a$ at every world except $n$, so it is
+positive at $n$ yet missed by $a$ at $n$. Thus $\God$ is empty and Theorem~IV
+fails everywhere.\footnote{Isabelle: \isaname{noG}, \isaname{Th4\_fails}.}
+As Theorem~\ref{thm:main}(2) predicts, \ax{3} fails here: for $(a,n)$, the
+point intension $H_{a,n}(b,u)\iff (b=a\land u=n)$ is a Scott essence,\footnote{Isabelle: \isaname{point\_ess}.}
+yet it is unexemplified at $n+1$. Hence $\NE$ is empty and \ax{3} fails
+everywhere.\footnote{Isabelle: \isaname{NE\_empty}, \isaname{Ax3\_fails}.}
+The cofinite filter on $\mathbb{N}$ alone fails \ax{2a} on the partition of
+$\mathbb{N}$ into even and odd numbers.
+
+We now prove the converse: every countermodel on finite accessible actual
+domains requires a free ultrafilter on $W$. Collect the properties positive at
+$w$ into a family $\U_w$ of subsets of $D\times W$. Because \ax{2b} pushes
+positivity forward along accessibility and \ax{2a} makes $\U_w$ maximal,
+positivity stays invariant along every edge $wRv$ without appealing to \symB.
 
 \begin{lemma}[Principality at a world, without \symB]\label{lem:principal}
-Assume \ax{1}, \ax{2a}, \ax{2b}, \ax{4} under full intensions. For $w\in W$,
-set $\U_w=\{X\subseteq D\times W:\Pos_w X\}$ and
+Assume \ax{1}, \ax{2a}, \ax{2b}, and \ax{4} under full intensions. For
+$w\in W$, set $\U_w=\{X\subseteq D\times W:\Pos_w X\}$ and
 $C_w=\{(a,v)\in D\times W : v\in R(w),\, a\in A(v)\}$. Then
 \textup{(1)}~$\U_w$ is a proper ultrafilter on $D\times W$ with $C_w\in\U_w$;
-\textup{(2)}~$\U_w=\U_v$ whenever $wRv$; and \textup{(3)}~$\IV$ holds at $w$
-iff $\U_w$ is principal.
+\textup{(2)}~$\U_w=\U_v$ whenever $wRv$; and
+\textup{(3)}~Theorem~$\IV$ holds at $w$ if and only if $\U_w$ is principal.
 \end{lemma}
 
 \begin{proof}
-(1) Lemma~\ref{lem:prelim} puts $D\times W\in\U_w$ and $\varnothing\notin\U_w$;
-\ax{1}, \ax{2a} give meets and complements; global inclusion implies necessary
-entailment, so \ax{4} gives upward closure and $C_w\in\U_w$ since
-$(D\times W\ent C_w)_w$.
-(2) Along $wRv$, \ax{2b} gives $\U_w\subseteq\U_v$; any
-$X\in\U_v\setminus\U_w$ puts $\neg X\in\U_w\subseteq\U_v$ by \ax{2a},
-contradicting \ax{2a} at $v$.
-(3) If $\{(a,v)\}\in\U_w$, then $\{(a,v)\}\cap C_w\in\U_w$ is nonempty, so
-$wRv$ and $a\in A(v)$; by~(2), every $X\in\U_v=\U_w$ meets $\{(a,v)\}$, giving
-$\God(a,v)$. Conversely, if $wRv$, $a\in A(v)$, and $\God(a,v)$, every
-$X\in\U_w\subseteq\U_v$ contains $(a,v)$, so
-$(D\times W)\setminus\{(a,v)\}\notin\U_w$ and $\{(a,v)\}\in\U_w$ by \ax{2a}.
+(1) Lemma~\ref{lem:prelim}(2) gives $D\times W\in\U_w$ and
+$\varnothing\notin\U_w$. Binary intersections follow from \ax{1}, and \ax{2a}
+places exactly one of $X$ and $\neg X$ in $\U_w$. For upward closure,
+$X\subseteq Y$ implies $(X\ent Y)_w$, so \ax{4} puts $Y\in\U_w$ whenever
+$X\in\U_w$ and $X\subseteq Y$. Hence $\U_w$ is a proper ultrafilter on
+$D\times W$. Moreover, $(D\times W\ent C_w)_w$ holds by definition of $C_w$,
+so \ax{4} gives $C_w\in\U_w$.
+
+(2) Suppose $wRv$. Axiom \ax{2b} gives $\U_w\subseteq\U_v$. If some $X$ lay in
+$\U_v\setminus\U_w$, then \ax{2a} at $w$ would put $\neg X\in\U_w$, and
+\ax{2b} would push $\neg X$ into $\U_v$, contradicting \ax{2a} at $v$.
+
+(3) Suppose $\U_w$ is principal, generated by a singleton $\{(a,v)\}\in\U_w$.
+Since $C_w\in\U_w$ by~(1), binary closure puts $\{(a,v)\}\cap C_w\in\U_w$.
+Properness forces this intersection to be nonempty, so $wRv$ and $a\in A(v)$.
+By~(2), $\U_v=\U_w$, so every $X\in\U_v$ meets $\{(a,v)\}$ (else
+$X\cap\{(a,v)\}=\varnothing\in\U_w$) and hence contains $(a,v)$. This gives
+$\God(a,v)$, witnessing Theorem~IV at $w$.
+
+Conversely, suppose $v\in R(w)$ and $a\in A(v)$ satisfy $\God(a,v)$. By
+\ax{2b}, every $X\in\U_w$ lies in $\U_v$ and therefore contains $(a,v)$. Thus
+$(D\times W)\setminus\{(a,v)\}\notin\U_w$, so $\{(a,v)\}\in\U_w$ by \ax{2a}.
 \end{proof}
 
-Even Benzm\"uller's \isaref{GoedelAx1Gen}{Th4\_finite} thus needs no \symB:
-symmetry pulled positivity back from $v$ to $w$, which
-Lemma~\ref{lem:principal}(2) already yields in~$K$.
+Even Benzm\"uller's \isaref{GoedelAx1Gen}{Th4\_finite} therefore needs no
+\symB: symmetry was used to pull positivity back from $v$ to $w$, and
+Lemma~\ref{lem:principal}(2) already yields $\U_w=\U_v$ in base~$K$.
+
+To pass from $\U_w$ on $D\times W$ down to the world set $W$, we pull $\U_w$
+back along the projection $(a,v)\mapsto v$, placing $T\subseteq W$ in $\V$
+when $D\times T\in\U_w$. Whenever each accessible $A(v)$ is finite, no
+singleton $\{v\}$ can lie in $\V$, because intersecting $D\times\{v\}$ with
+$C_w$ traps a finite set in $\U_w$ and forces principality.
 
 \begin{theorem}[Prescribed-$W$ characterization in $\ZF$]\label{thm:proj}
 Work in $\ZF$ under full-intension semantics for the modal signature.
 \begin{enumerate}
-\item Under \ax{1}, \ax{2a}, \ax{2b}, \ax{4}, if $\IV$ fails at $w\in W$ and
-      each $A(v)$ \textup{(}$v\in R(w)$\textup{)} is finite, then
+\item Under \ax{1}, \ax{2a}, \ax{2b}, and \ax{4}, if Theorem~$\IV$ fails at
+      $w\in W$ and each $A(v)$ \textup{(}$v\in R(w)$\textup{)} is finite, then
       $\V=\{T\subseteq W : D\times T\in\U_w\}$ is a free ultrafilter on $W$.
 \item Conversely, if nonempty $W$ carries a free ultrafilter $\V$, then for any
       nonempty $D$ \textup{(}finite or infinite\textup{)} there is an $S5$
-      countermodel to $\IV$ on $(D,W)$ satisfying \ax{1}, \ax{2a}, \ax{2b},
-      \ax{4}, \symB{} \textup{(}refuting \ax{3}\textup{)}, with either
-      $A(v)=\{a\}$ or $A(v)=D$ for all $v\in W$.
+      countermodel to Theorem~$\IV$ on $(D,W)$ satisfying \ax{1}, \ax{2a},
+      \ax{2b}, \ax{4}, and \symB{} \textup{(}refuting \ax{3}\textup{)}, with
+      either $A(v)=\{a\}$ \textup{(}for a fixed $a\in D$\textup{)} or $A(v)=D$
+      for all $v\in W$.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-(1) Since $T\mapsto D\times T$ is a Boolean homomorphism preserving top and
-bottom, $\V$ is a proper ultrafilter on $W$ defined by Separation alone. If
-$\{v\}\in\V$, then $(D\times\{v\})\cap C_w\in\U_w$. This intersection is
-$\varnothing$ if $v\notin R(w)$ (contradicting properness) and the finite set
-$A(v)\times\{v\}$ if $v\in R(w)$. Any proper ultrafilter containing a finite
-set $S$ contains a singleton, else intersecting $S$ with
-$(D\times W)\setminus\{s\}\in\U_w$ ($s\in S$) puts $\varnothing\in\U_w$.\footnote{Isabelle: \isaref{MixedCard\_Ax3Collapse}{finite\_member\_singleton}.} Thus some
-$\{(a,v)\}\in\U_w$, contradicting Lemma~\ref{lem:principal}(3). Note that $D$
-may be infinite and $|A(v)|$ unbounded, with no choice from fibres.
+(1) Because $T\mapsto D\times T$ is a Boolean homomorphism preserving top and
+bottom, pulling $\U_w$ back along it yields a proper ultrafilter $\V$ on $W$,
+defined in $\ZF$ by Separation alone. Suppose for contradiction that
+$\{v\}\in\V$, so $D\times\{v\}\in\U_w$. Since $C_w\in\U_w$ by
+Lemma~\ref{lem:principal}(1), binary closure gives
+$(D\times\{v\})\cap C_w\in\U_w$. If $v\notin R(w)$, this intersection is
+$\varnothing$, contradicting properness. Hence $v\in R(w)$, and the
+intersection is the finite set $A(v)\times\{v\}$. Any proper ultrafilter
+containing a finite set $S$ must contain a singleton $\{s\}$ ($s\in S$):
+otherwise every complement $(D\times W)\setminus\{s\}$ would lie in $\U_w$,
+and intersecting $S$ with these complements would put $\varnothing$ in $\U_w$,
+contradicting properness.\footnote{Isabelle: \isaref{MixedCard\_Ax3Collapse}{finite\_member\_singleton}.}
+Applying this to $S=A(v)\times\{v\}$ yields some $\{(a,v)\}\in\U_w$,
+contradicting Lemma~\ref{lem:principal}(3) since Theorem~IV fails at $w$. Thus
+$\V$ is free. Here $D$ may be infinite and $|A(v)|$ unbounded, with no choice
+from the fibres.
 
-(2) Instantiate one $a\in D$ (no Axiom of Choice), set $R=W^2$, and put
-$\Pos_w X\iff \{u\in W:X(a,u)\}\in\V$. Taking $A(v)=\{a\}$ repeats the
-$\mathbb{N}$ check on $W$. Taking $A(v)=D$ (for any nonempty $D$) preserves
-\ax{1}, \ax{2a}, \ax{2b}, \symB; \ax{4} holds since $(X\ent Y)_w$ implies
-$\{u:X(a,u)\}\subseteq\{u:Y(a,u)\}$; and each co-singleton
-$X_w(b,u)\iff u\neq w$ has trace $W\setminus\{w\}\in\V$ (positive at $w$) yet
-fails of all $b\in D$ at $w$, refuting IV everywhere. Since $|W|\ge 2$, $\NE$
-is empty and \ax{3} fails. Finite $D$ yields Theorem~\ref{thm:main}(1).
+(2) Since $D$ is nonempty, instantiate one element $a\in D$ (no Axiom of
+Choice). Set $R=W^2$ and define positivity at each $w\in W$ by
+\[
+ \Pos_w X \iff \{u\in W : X(a,u)\}\in\V.
+\]
+Setting $A(v)=\{a\}$ for all $v\in W$ repeats the $\mathbb{N}$ verification on
+$W$. Setting $A(v)=D$ for all $v\in W$ preserves \ax{1}, \ax{2a}, \ax{2b}, and
+\symB{} by the same argument. For \ax{4}, because $R(w)=W$ and
+$a\in D=A(u)$ for every $u\in W$, the entailment $(X\ent Y)_w$ implies
+$\{u : X(a,u)\}\subseteq\{u : Y(a,u)\}$, so upward closure of $\V$ yields
+$\Pos_w Y$.
+
+To refute Theorem~IV at every world $w\in W$, put
+\mbox{$X_w(b,u)\iff u\neq w$}. Its trace at $a$ is $W\setminus\{w\}\in\V$
+(since $\V$ is free), so $\Pos_w X_w$ holds while $X_w(b,w)$ fails for all
+$b\in D$. Hence no individual is Godlike anywhere. Finally, since $W$ carries
+a free ultrafilter, $W$ is infinite and $|W|\ge 2$. Every point intension
+$H_{b,v}$ therefore lacks an instance at some world $u\neq v$, leaving $\NE$
+empty and refuting \ax{3} everywhere. Finite $D$ yields Theorem~\ref{thm:main}(1).
 \end{proof}
 
 \begin{remark}[Unrestricted domains and $\ZF$ independence]\label{rem:zf}
-For arbitrary nonempty $D,W$ with unrestricted $A(w)$, a full-intension
-countermodel under the five premises exists in $\ZF$ iff $W$ \emph{or} $D$
-carries a free ultrafilter: singletons $\{v\}$ and $\{a\}$ in the projections
-of $\U_w$ to $W$ and $D$ meet in $(D\times\{v\})\cap(\{a\}\times W)=\{(a,v)\}\in\U_w$,
-contradicting Lemma~\ref{lem:principal}(3); conversely, a free ultrafilter on
-$D$ works on $R=\id_W$ with $A(w)=D$ via local extensions $\{x\in D:X(x,w)\}$.
-Finite $D$ carries no free ultrafilter, reducing the condition to $W$ (and
-giving IV without \symB{} when both sorts are finite). Although
-Theorem~\ref{thm:proj} holds in $\ZF$ for the modal signature, existence of a
-free ultrafilter on $\mathbb{N}$ is independent of $\ZF$ if $\ZF$ is
-consistent: the Boolean Prime Ideal Theorem extends the cofinite filter on
-$\mathbb{N}$, while Blass's model has only principal ultrafilters
-\cite[\S1]{Usuba2024}.
+When $D$ and $W$ are arbitrary nonempty sets and the actual domains $A(w)$ are
+unrestricted, a full-intension countermodel to Theorem~IV under the five
+premises exists in $\ZF$ if and only if $W$ \emph{or} $D$ carries a free
+ultrafilter. In the forward direction, suppose Theorem~IV fails at $w$ and
+project $\U_w$ to $W$ and $D$ via $\{T\subseteq W : D\times T\in\U_w\}$ and
+$\{S\subseteq D : S\times W\in\U_w\}$. If both projections were principal,
+containing singletons $\{v\}$ and $\{a\}$ respectively, then binary closure
+would place $(D\times\{v\})\cap(\{a\}\times W)=\{(a,v)\}$ in $\U_w$,
+contradicting Lemma~\ref{lem:principal}(3). Conversely, a free ultrafilter on
+$W$ works by Theorem~\ref{thm:proj}(2), while a free ultrafilter on $D$ works
+on the identity frame $R=\id_W$ with $A(w)=D$ by testing the local extensions
+$\{x\in D : X(x,w)\}$.
+
+When $D$ is finite, it carries no free ultrafilter, so the condition reduces to
+$W$ alone. When both sorts are finite, neither carries a free ultrafilter,
+giving Theorem~IV without \symB. Finally, although Theorem~\ref{thm:proj} is
+proved in $\ZF$ for the modal signature, the existence of a free ultrafilter on
+$\mathbb{N}$ is independent of $\ZF$ if $\ZF$ is consistent: the Boolean Prime
+Ideal Theorem extends the cofinite filter on $\mathbb{N}$, whereas Blass's
+model has only principal ultrafilters \cite[\S1]{Usuba2024}.
 \end{remark}
 
 %%===================================================================
 \section{\texorpdfstring{Restoring \ax{3}: Frame Collapse, Classification, and Base~$K$}{Restoring Ax3: Frame Collapse, Classification, and Base K}}
 \label{sec:ax3}
 
-Why does restoring \ax{3} ($\Pos(\NE)$) reverse the verdict? Under higher-order
-semantics, the \emph{point intension} true solely of $a$ at $v$ is always a
-Scott essence of $a$ at $v$. Requiring via $\NE(a,v)$ that it be exemplified at
-every $u\in R(v)$ pins every successor to $v$ and forces $a\in A(v)$. Once
-\ax{3} rules out dead ends, $R$ collapses before \ax{1}, \ax{2b}, finiteness,
-or any Godlike bearer enters.
+Restoring \ax{3} ($\Pos(\NE)$) reverses the verdict of Section~\ref{sec:five},
+and the reason is purely structural. Under higher-order semantics, the
+\emph{point intension} true solely of an individual $a$ at a world $v$ is
+always a Scott essence of $a$ at $v$. When $\NE(a,v)$ holds, this essence must
+be exemplified by an actual individual at every accessible world $u\in R(v)$.
+That requirement pins every successor $u$ to $v$ itself and forces $a\in A(v)$.
+Once \ax{3} rules out dead ends, the accessibility relation $R$ collapses
+before \ax{1}, \ax{2b}, finiteness, or any Godlike bearer enters the argument.
 
 \begin{lemma}[Exact elimination of $\NE$; \isaref{MixedCard\_Ax3Collapse}{NE\_char}]\label{lem:ne}
 For every $a\in D$ \textup{(}actual or nonactual\textup{)} and every $v\in W$,
@@ -386,16 +490,30 @@ For every $a\in D$ \textup{(}actual or nonactual\textup{)} and every $v\in W$,
 \end{lemma}
 
 \begin{proof}
-Put $H_{a,v}(b,u)\iff (b=a\land u=v)$. Then $H_{a,v}(a,v)$, and whenever
-$Y(a,v)$, every accessible actual instance of $H_{a,v}$ is $(a,v)$ itself and
-satisfies $Y$; thus $\Ess(H_{a,v},a,v)$ even if $a\notin A(v)$
+For the forward direction, assume $\NE(a,v)$ and consider the point intension
+$H_{a,v}(b,u)\iff (b=a\land u=v)$. By definition, $H_{a,v}(a,v)$ holds.
+Moreover, if $Y(a,v)$ holds, then every accessible actual instance of
+$H_{a,v}$ is $(a,v)$ itself and therefore satisfies $Y$, giving
+$(H_{a,v}\ent Y)_v$. Thus $\Ess(H_{a,v},a,v)$ holds even when $a\notin A(v)$
 (\isaname{point\_ess}; cf.\ \cite[Theorem~7]{Benzmueller2026Nominals}).
-Applying $\NE(a,v)$ to $H_{a,v}$ forces every $u\in R(v)$ to satisfy $u=v$ and
-$a\in A(v)$. Conversely, boxed exemplification is vacuous if $R(v)=\varnothing$;
-if $R(v)=\{v\}$ and $a\in A(v)$, Scott's first conjunct makes $a\in A(v)$ an
-actual witness at $v$. This matches Wernhard's elimination following Macro~23
-\cite{Wernhard2021} (Macro~24 also guarding the named predicate by actuality).
+Applying $\NE(a,v)$ to $H_{a,v}$ requires every $u\in R(v)$ to contain some
+$b\in A(u)$ with $H_{a,v}(b,u)$, which forces $u=v$, $b=a$, and $a\in A(v)$.
+Hence either $R(v)=\varnothing$, or $R(v)=\{v\}$ and $a\in A(v)$.
+
+For the converse, let $X$ be any intension satisfying $\Ess(X,a,v)$. If
+$R(v)=\varnothing$, then boxed exemplification
+$\forall u\in R(v)\;\exists b\in A(u)\,X(b,u)$ holds vacuously. If instead
+$R(v)=\{v\}$ and $a\in A(v)$, then Scott's first conjunct in $\Ess(X,a,v)$
+gives $X(a,v)$, so $a\in A(v)$ itself witnesses actual exemplification at the
+sole accessible world $v$. Thus $\NE(a,v)$ holds. This characterization
+matches Wernhard's elimination following Macro~23 \cite{Wernhard2021} (where
+Macro~24 also guards the named predicate by actuality).
 \end{proof}
+
+Lemma~\ref{lem:ne} eliminates all second-order quantifiers from $\NE$.
+Combining it with \ax{3} and Lemma~\ref{lem:prelim} pins down the frame
+immediately: every world accesses a self-looping world, and symmetry isolates
+every world completely.
 
 \begin{theorem}[The frame before a bearer]\label{thm:frame}
 Assume \ax{2a}, \ax{3}, and \ax{4}. In base~$K$, every $w\in W$ accesses some
@@ -403,100 +521,133 @@ $v\in R(w)$ with $R(v)=\{v\}$ and $A(v)\neq\varnothing$
 \textup{(}\isaref{MixedCard\_Ax3Collapse}{serial\_and\_terminal}\textup{)}.
 With \symB{} \textup{(}$KB$\textup{)}, $R=\id_W$ and $A(w)\neq\varnothing$ for
 all $w\in W$, giving modal collapse
-$\lfloor\forall\Phi.\,\Phi\to\Box\Phi\rfloor$ and
-$\lfloor\forall\Phi.\,\Phi\leftrightarrow\Box\Phi\rfloor$
+\mbox{$\lfloor\forall\Phi.\,\Phi\to\Box\Phi\rfloor$} and
+\mbox{$\lfloor\forall\Phi.\,\Phi\leftrightarrow\Box\Phi\rfloor$}
 \textup{(}\isaname{R\_identity}, \isaname{actual\_nonempty},
 \isaname{MC\_imp}, \isaname{MC\_iff}\textup{)}.
 \end{theorem}
 
 \begin{proof}
-Lemma~\ref{lem:prelim}(1) applied to \ax{3} at arbitrary $w$ gives $v\in R(w)$
-and $a\in A(v)$ with $\NE(a,v)$. Hence $R$ is serial, ruling out
-$R(v)=\varnothing$ in Lemma~\ref{lem:ne} and giving $R(v)=\{v\}$ and
-$A(v)\neq\varnothing$. Under \symB, $wRv$ implies $vRw$, forcing $w=v$; thus
-$R=\id_W$ and $A(w)\neq\varnothing$ everywhere, making
-$\Phi\leftrightarrow\Box\Phi$ immediate.
+Because \ax{3} holds at every world, applying Lemma~\ref{lem:prelim}(1) (from
+\ax{2a} and \ax{4}) to $\Pos_u\NE$ at arbitrary $u\in W$ yields some
+$v'\in R(u)$ and $a'\in A(v')$ with $\NE(a',v')$. Hence $R$ is serial:
+$R(u)\neq\varnothing$ for every $u\in W$. Fixing any $w\in W$, take
+$v\in R(w)$ and $a\in A(v)$ with $\NE(a,v)$. Seriality rules out
+$R(v)=\varnothing$ in Lemma~\ref{lem:ne}, giving $R(v)=\{v\}$ and
+$A(v)\neq\varnothing$.
+
+With \symB{} added, $wRv$ implies $vRw$, so $w\in R(v)=\{v\}$ and hence $w=v$.
+Thus $R=\id_W$ and $A(w)\neq\varnothing$ everywhere, making both forms of
+modal collapse immediate.
 \end{proof}
 
-Unlike Wernhard \cite[App.~A.2]{Wernhard2021} (assuming reflexivity,
-Godlike-essence, and necessary Godlike existence) and Benzm\"uller
-\cite[Theorem~6(c)]{Benzmueller2026Nominals} or Arrowood \cite{Arrowood}
-(assuming \isaname{Ax1Gen}), Theorem~\ref{thm:frame} collapses $R$ before
-\ax{1}, \ax{2b}, finiteness, or any Godlike bearer appears, displaying Koons's
-modal commitment \cite[\S4]{Koons2006} directly on $R$. With $R=\id_W$,
-entailment reduces to local extension inclusion $E_w(X)=\{a\in A(w):X(a,w)\}$.
+Theorem~\ref{thm:frame} sharpens earlier collapse arguments by removing their
+stronger premises. Wernhard \cite[App.~A.2]{Wernhard2021} derived
+$Rxy\to x=y$ from reflexivity, Godlike-essence, and necessary Godlike
+existence, while Benzm\"uller \cite[Theorem~6(c)]{Benzmueller2026Nominals} and
+Arrowood \cite{Arrowood} assumed \isaname{Ax1Gen}. Here, $R$ collapses to
+$\id_W$ before \ax{1}, \ax{2b}, finiteness, or any Godlike bearer appears,
+displaying Koons's modal commitment \cite[\S4]{Koons2006} directly on $R$.
+
+Once $R=\id_W$, modal evaluation at $w$ never looks beyond $w$, and necessary
+entailment $(X\ent Y)_w$ reduces to inclusion of the local actual extensions
+$E_w(X)=\{a\in A(w) : X(a,w)\}$. Positivity at $w$ is therefore governed
+entirely by a classical ultrafilter on $A(w)$, with distinct worlds carrying
+independent data.
 
 \begin{theorem}[Local ultrafilter classification]\label{thm:class}
-Under full intensions, models of \ax{1}, \ax{2a}, \ax{2b}, \ax{3}, \ax{4},
-\symB{} on $(D,W)$ correspond bijectively to families of nonempty
-$A(w)\subseteq D$ with proper ultrafilters $U_w$ on $A(w)$: $R=\id_W$,
-$\Pos_w X\iff E_w(X)\in U_w$, and an actual Godlike bearer at $w$ exists iff
-$U_w$ is principal \textup{(}$a\in A(w)\land\God(a,w)\iff\{a\}\in U_w$\textup{)},
-and is then unique.
+Under full intensions, models of \ax{1}, \ax{2a}, \ax{2b}, \ax{3}, \ax{4}, and
+\symB{} on $(D,W)$ correspond bijectively to families assigning to each
+$w\in W$ a nonempty set $A(w)\subseteq D$ and a proper ultrafilter $U_w$ on
+$A(w)$. In this correspondence, $R=\id_W$ and
+\mbox{$\Pos_w X\iff E_w(X)\in U_w$}. Moreover, an actual Godlike bearer at $w$
+exists if and only if $U_w$ is principal
+\textup{(}$a\in A(w)\land\God(a,w)\iff\{a\}\in U_w$\textup{)}, and is then
+unique.
 \end{theorem}
 
 \begin{proof}
 \emph{Forward}.\footnote{Isabelle: \isaref{MixedCard\_Ax3Collapse}{classification\_forward}.}
-Theorem~\ref{thm:frame} gives $R=\id_W$ and $A(w)\neq\varnothing$. Since
-$(X\ent Y)_w\iff E_w(X)\subseteq E_w(Y)$, \ax{4} makes $\Pos_w X$ depend only
-on $E_w(X)$. Putting $X_S(b,u)\iff b\in S$ ($S\subseteq A(w)$) and
-$U_w=\{S\subseteq A(w):\Pos_w X_S\}$ yields $\Pos_w X\iff E_w(X)\in U_w$.
-Lemma~\ref{lem:prelim}(2), \ax{1}, \ax{4}, and \ax{2a} (via
-$E_w(\neg X_S)=A(w)\setminus S$) make $U_w$ a proper ultrafilter on $A(w)$,
-without even using \ax{2b}. If $\{a\}\in U_w$, then $a\in A(w)$ and every
-$E_w(X)\in U_w$ meets $\{a\}$, giving $\God(a,w)$; conversely, if $a\in A(w)$
-and $\God(a,w)$, $\neg X_{\{a\}}$ cannot be positive, so $\{a\}\in U_w$ by
-\ax{2a}. Uniqueness follows from \ax{2a} alone (\isaname{G\_unique};
-\cite[\S1]{Koons2006}) via $X_{\{a\}}$.
+Theorem~\ref{thm:frame} gives $R=\id_W$ and $A(w)\neq\varnothing$ everywhere.
+Since $(X\ent Y)_w\iff E_w(X)\subseteq E_w(Y)$, \ax{4} makes $\Pos_w X$ depend
+only on $E_w(X)$. For each $S\subseteq A(w)$, set $X_S(b,u)\iff b\in S$, so that
+$E_w(X_S)=S$, and put $U_w=\{S\subseteq A(w) : \Pos_w X_S\}$. Then
+$\Pos_w X\iff E_w(X)\in U_w$. Without even using \ax{2b}, we see that $U_w$ is
+a proper ultrafilter on $A(w)$: Lemma~\ref{lem:prelim}(2) gives
+$\varnothing\notin U_w$ and $A(w)\in U_w$; \ax{1} gives binary intersections;
+\ax{4} gives upward closure; and \ax{2a} (via $E_w(\neg X_S)=A(w)\setminus S$)
+gives maximality.
+
+For Godlike bearers, if $\{a\}\in U_w$, then $a\in A(w)$ and every
+$E_w(X)\in U_w$ meets $\{a\}$ by properness, giving $\God(a,w)$. Conversely,
+if $a\in A(w)$ and $\God(a,w)$, then $\neg X_{\{a\}}$ fails of $a$ at $w$ and
+cannot be positive, so \ax{2a} yields $\Pos_w X_{\{a\}}$ and $\{a\}\in U_w$.
+Uniqueness follows from \ax{2a} alone (\isaname{G\_unique};
+\cite[\S1]{Koons2006}): if $\God(a,w)$ and $\God(b,w)$ hold, then
+$\neg X_{\{a\}}$ cannot be positive, so \ax{2a} gives $\Pos_w X_{\{a\}}$,
+forcing $X_{\{a\}}(b,w)$ and $b=a$.
 
 \emph{Converse} (locale \isaname{isolated\_family}, \isaname{family\_recovers},
 and the six \isaname{reconstruction} axioms in Table~\ref{tab:isabelle}).
-Given nonempty $A(w)$ and proper ultrafilters $U_w$ on $A(w)$, set $R=\id_W$
-and $\Pos_w X\iff E_w(X)\in U_w$. The ultrafilter laws give \ax{1}, \ax{2a},
-\ax{4}; $R=\id_W$ gives \ax{2b}, \symB; Lemma~\ref{lem:ne} gives
-$E_w(\NE)=A(w)\in U_w$ (\ax{3}); and $\Pos_w X_S\iff S\in U_w$ recovers $U_w$.
-Distinct worlds carry independent data.
+Given nonempty $A(w)\subseteq D$ and proper ultrafilters $U_w$ on $A(w)$, set
+$R=\id_W$ and $\Pos_w X\iff E_w(X)\in U_w$. The ultrafilter laws on $U_w$
+validate \ax{1}, \ax{2a}, and \ax{4}, while $R=\id_W$ makes \ax{2b} and
+\symB{} immediate. By Lemma~\ref{lem:ne}, $R(w)=\{w\}$ gives
+$E_w(\NE)=A(w)\in U_w$ (\ax{3}). Finally, $\Pos_w X_S\iff S\in U_w$ recovers
+$U_w$, and distinct worlds carry independent data.
 \end{proof}
 
+Because every proper ultrafilter on a finite set is principal, local
+finiteness of actual domains immediately guarantees a Godlike bearer. In
+base~$K$, this requires neither \ax{2b} nor \symB.
+
 \begin{corollary}[Finite actual domains in $K$ and $KB$]\label{cor:finite}
-Assume \ax{1}, \ax{2a}, \ax{3}, \ax{4}. In base~$K$ \textup{(}without \ax{2b},
-\symB\textup{)}, if $A(v)$ is finite whenever $R(v)=\{v\}$, then $\IV$ holds
-\textup{(}\isaname{Th4\_base\_K}\textup{)}. With \symB, every finite $A(w)$ has
-a unique actual Godlike bearer, even when $D,W$ are infinite
-\textup{(}\isaname{exists\_unique\_G\_finite\_actual}\textup{)}. Finite $D$
-suffices for both, proving Theorem~\ref{thm:main}(2).
+Assume \ax{1}, \ax{2a}, \ax{3}, and \ax{4}. In base~$K$ \textup{(}without
+\ax{2b} and \symB\textup{)}, if $A(v)$ is finite whenever $R(v)=\{v\}$, then
+Theorem~$\IV$ holds \textup{(}\isaname{Th4\_base\_K}\textup{)}. With \symB,
+every finite $A(w)$ has a unique actual Godlike bearer, even when $D$ and $W$
+are infinite \textup{(}\isaname{exists\_unique\_G\_finite\_actual}\textup{)}.
+Finite $D$ suffices for both, proving Theorem~\ref{thm:main}(2).
 \end{corollary}
 
 \begin{proof}
-By Theorem~\ref{thm:frame}, each $w$ accesses $v$ with $R(v)=\{v\}$ and
-$A(v)\neq\varnothing$. The forward proof at $v$ uses only $R(v)=\{v\}$, \ax{1},
-\ax{2a}, \ax{4}, giving a proper ultrafilter $U_v$ on finite $A(v)$, hence some
-$\{a\}\in U_v$ (\isaname{finite\_member\_singleton}; equivalently, the finite
-conjunction of $\neg(x=a)$ for $a\in A(v)$ cannot be positive by
-Lemma~\ref{lem:prelim}(1)), witnessing IV at $w$. Under \symB, every $w$ has
-$R(w)=\{w\}$.
+Fix any $w\in W$. By Theorem~\ref{thm:frame}, there is $v\in R(w)$ with
+$R(v)=\{v\}$ and $A(v)\neq\varnothing$. The forward proof of
+Theorem~\ref{thm:class} at $v$ uses only $R(v)=\{v\}$ together with \ax{1},
+\ax{2a}, and \ax{4}, producing a proper ultrafilter $U_v$ on finite $A(v)$.
+Hence $U_v$ contains a singleton $\{a\}$ for some $a\in A(v)$
+(\isaname{finite\_member\_singleton}; equivalently, the finite conjunction of
+$\neg(x=a)$ over $a\in A(v)$ has no actual instance at the sole accessible
+world $v$, so it cannot be positive by Lemma~\ref{lem:prelim}(1)). This gives
+$a\in A(v)$ and $\God(a,v)$, witnessing Theorem~IV at $w$. Under \symB,
+Theorem~\ref{thm:frame} gives $R(w)=\{w\}$ for all $w\in W$, so every finite
+$A(w)$ has a unique actual Godlike bearer.
 \end{proof}
 
-Symmetry \symB{} is needed for $R=\id_W$:\footnote{Isabelle: \thy{MixedCard\_BaseK}.} take
-$W=\{w_0,w_1\}$ ($w_0\neq w_1$), $D=A(w_0)=A(w_1)=\{a\}$,
-$R(w_0)=R(w_1)=\{w_1\}$, and $\Pos_w X\iff X(a,w_1)$. Evaluation at $(a,w_1)$
-validates \ax{1}, \ax{2a}, \ax{2b}, \ax{4}; Lemma~\ref{lem:ne} gives
-$\NE(a,w_1)$ (\ax{3}) and $\God(a,w_1)$ gives IV,\footnote{Isabelle: \isaname{Th4}.} yet
-$w_0 R w_1$ and $\neg(w_1 R w_0)$ refute \symB{} and $R=\id_W$.\footnote{Isabelle: \isaname{B\_fails}, \isaname{identity\_fails}.}
+Theorem~\ref{thm:frame} cannot drop symmetry \symB{} without losing identity
+accessibility.\footnote{Isabelle: \thy{MixedCard\_BaseK}.} Take
+$W=\{w_0,w_1\}$ ($w_0\neq w_1$), constant singleton domains
+$D=A(w_0)=A(w_1)=\{a\}$, accessibility $R(w_0)=R(w_1)=\{w_1\}$, and positivity
+$\Pos_w X\iff X(a,w_1)$ at both worlds. Evaluation at $(a,w_1)$ validates \ax{1}, \ax{2a}, \ax{2b}, and \ax{4}. Since $R(w_1)=\{w_1\}$ and
+$a\in A(w_1)$, Lemma~\ref{lem:ne} gives $\NE(a,w_1)$ (validating \ax{3}), and
+$\God(a,w_1)$ validates Theorem~IV at both worlds.\footnote{Isabelle: \isaname{Th4}.}
+Yet $w_0 R w_1$ and $\neg(w_1 R w_0)$, so \symB{} and $R=\id_W$ fail.\footnote{Isabelle: \isaname{B\_fails}, \isaname{identity\_fails}.}
 
 %%===================================================================
 \section{Foundational Scope and Machine Verification}
 \label{sec:scope}
 
 \paragraph{Machine verification.}
-Under Isabelle2025-2 (\texttt{quick\_and\_dirty = false}), session
-\thy{GoedelMixedCardinality} checks 76 named results across three new theories
-with zero \texttt{sorry}, zero \texttt{oops}, and no \isaname{Ax1Gen}. The
-abstract theory \thy{MixedCard\_Ax3Collapse} imports only unmodified \thy{HOML}
-and \thy{BaseDefs} (\texttt{arXiv:2608.07578v4}) with local \texttt{assumes};
-the concrete theories interpret \isaname{R}, \isaname{existsAt}, and
-\isaname{P} explicitly (upstream \thy{HOML} has four Nitpick \texttt{oops}
-checks, yielding no theorems); see Table~\ref{tab:isabelle}.
+All HOL results are checked in Isabelle2025-2 with
+\texttt{quick\_and\_dirty = false}. Session \thy{GoedelMixedCardinality}
+verifies 76 named results across three new theories, with zero \texttt{sorry},
+zero \texttt{oops}, and no \isaname{Ax1Gen}. The abstract theory
+\thy{MixedCard\_Ax3Collapse} imports only unmodified \thy{HOML} and
+\thy{BaseDefs} (\texttt{arXiv:2608.07578v4}), with axioms as local
+\texttt{assumes}; the two concrete theories interpret \isaname{R},
+\isaname{existsAt}, and \isaname{P} explicitly. (Upstream \thy{HOML} has four
+Nitpick \texttt{oops} checks that yield no theorems.) Table~\ref{tab:isabelle}
+lists the main checked statements.
 
 \begin{table}[tbp]
 \caption{Checked statements (prefix \thy{MixedCard\_}).}
@@ -529,31 +680,34 @@ Theory & Selected machine-checked statements \\
 \end{table}
 
 \paragraph{Semantic scope.}
-The session separates global \texttt{finite (UNIV :: e set)} from local
-\texttt{finite (actual w)}.\footnote{Isabelle: \isaname{Th4\_finite\_e} and \isaname{Th4\_base\_K\_finite\_e} for the global condition; \isaname{Th4\_finite\_actual} and \isaname{exists\_unique\_G\_finite\_actual} for the local one.} Because
+The session separates the global condition \texttt{finite (UNIV :: e set)} on
+all individuals from the local condition \texttt{finite (actual w)} on actual
+domains.\footnote{Isabelle: \isaname{Th4\_finite\_e} and \isaname{Th4\_base\_K\_finite\_e} for the global condition; \isaname{Th4\_finite\_actual} and \isaname{exists\_unique\_G\_finite\_actual} for the local one.}
+The comprehension requirements also vary across our theorems. Because
 $\lambda y\,u.\,y=a\land u=v$ is a parameterized lambda term,
 Lemma~\ref{lem:ne}, Theorem~\ref{thm:frame}, and Corollary~\ref{cor:finite}
-hold in all Henkin models of the HOL embedding closed under such terms, whereas
-weaker object-language models need not admit world parameters
+hold in every Henkin model of the HOL embedding closed under such terms. By
+contrast, weaker object-language models need not admit world parameters
 \cite[\S8.3, Prop.~20, Ex.~21]{Benzmueller2026Nominals}.
 
-Theorems~\ref{thm:proj} and~\ref{thm:class} require full powersets so every
-$D\times T$ ($T\subseteq W$) and $S\subseteq A(w)$ is admitted. Restricting
-properties alters choice: for the \emph{modal object language alone} (not a HOL
-Henkin model with Hilbert choice and \texttt{nat}) on $D=\{a\}$,
-$W=\mathbb{N}$, $R=W^2$, $A(n)=\{a\}$, admit only finite or cofinite world
-traces and set $\Pos_n X\iff\tau(X)$ is cofinite. Cofinite sets form an
-ultrafilter on that algebra, validating \ax{1}, \ax{2a}, \ax{2b}, \ax{4},
-\symB{} while each world misses $\mathbb{N}\setminus\{n\}$---a choice-free
-countermodel.
+Theorems~\ref{thm:proj} and~\ref{thm:class} require full powersets so that
+every $D\times T$ ($T\subseteq W$) and $S\subseteq A(w)$ is admitted.
+Restricting admitted properties alters the role of choice. For the \emph{modal
+object language alone} (not a HOL Henkin model with Hilbert choice and
+\texttt{nat}) on $D=\{a\}$, $W=\mathbb{N}$, $R=W^2$, and $A(n)=\{a\}$, admit
+only finite or cofinite world traces and set $\Pos_n X\iff \tau(X)$ is
+cofinite. The cofinite subsets form an ultrafilter on that algebra, validating
+\ax{1}, \ax{2a}, \ax{2b}, \ax{4}, and \symB, while each world $n$ misses
+$\mathbb{N}\setminus\{n\}$. This yields a choice-free countermodel.
 
 \paragraph{Choice boundary.}
 Isabelle/HOL includes \isaname{Hilbert\_Choice}, and
-\thy{MixedCard\_Countermodel} draws its free ultrafilter via Zorn's lemma;\footnote{Isabelle: \isaref{HOL-Nonstandard\_Analysis}{Free\_Ultrafilter}.} full HOL choice on
-prescribed $W$ imposes a choice function on its nonempty subsets.
-Theorem~\ref{thm:proj}, however, is a choice-free $\ZF$ proof for the modal
-signature: \isaname{projected\_free\_ultrafilter} (checked in HOL) uses only
-Separation and inverse images, and the converse instantiates $a\in D$.
+\thy{MixedCard\_Countermodel} draws its free ultrafilter via Zorn's
+lemma.\footnote{Isabelle: \isaref{HOL-Nonstandard\_Analysis}{Free\_Ultrafilter}.}
+Full HOL choice on prescribed $W$ imposes a choice function on its nonempty
+subsets. Theorem~\ref{thm:proj}, however, is a choice-free $\ZF$ proof for the
+modal signature: \isaname{projected\_free\_ultrafilter} (checked in HOL) uses
+only Separation and inverse images, and the converse instantiates $a\in D$.
 
 \subsection*{Declarations}
 
