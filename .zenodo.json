@@ -4,7 +4,7 @@
   "description": "Isabelle/HOL (Isabelle2025-2) formalization and accompanying note answering the mixed-cardinality question in §4.1 (fn. 25) of C. Benzmüller, \"Demodalising Gödel's God?\" (Logica Universalis, 2026). Without Ax3, the five premises of Th4_finite admit a countermodel with one individual and infinitely many worlds; restoring Ax3 with symmetry forces identity accessibility and a unique Godlike individual on every finite actual domain.",
   "creators": [
     {
-      "name": "Meydanoğlu, Mehmet Emin",
+      "name": "Meydanoğlu, Emin",
       "affiliation": "Istanbul Technical University"
     }
   ],
